@@ -1,0 +1,133 @@
+/*
+  tokens.css: the only file with raw values.
+
+  Tier 1, primitives: raw values, named by what they are (--blue-700).
+  Tier 2, semantic tokens: named by role (--color-brachialis-active).
+          Each one points to a primitive with var(). No raw values.
+
+  All other CSS and JS use semantic tokens only.
+*/
+
+:root {
+  /* ===================== Tier 1: primitives ===================== */
+
+  /* Neutrals */
+  --white: #ffffff;
+  --gray-50: #f7f6f3;
+  --gray-200: #dddad3;
+  --gray-500: #8a8780;
+  --gray-700: #4a4843;
+  --gray-900: #1f1e1c;
+
+  /* Bone: warm ivory, light to dark */
+  --bone-50: #fbf7ee;
+  --bone-100: #f3ead8;
+  --bone-300: #ddc9a3;
+  --bone-600: #8f7a55;
+
+  /* Resting muscle and tendon: muted rose, and a pale tendon tone */
+  --rose-100: #f6e4df;
+  --rose-200: #e8b9b1;
+  --rose-500: #b8766c;
+
+  /* Active muscles. These hues come from the Okabe–Ito palette, which
+     is designed to stay distinguishable with colour-vision deficiency.
+     The three flexors also differ in lightness. */
+  --sky-300: #56b4e9;         /* light  */
+  --vermillion-600: #d55e00;  /* medium */
+  --blue-700: #0072b2;        /* dark   */
+  --green-600: #009e73;
+
+  /* Spacing (4px scale) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+
+  /* Sizes */
+  --size-6: 24px;
+  --size-11: 44px;
+  --size-24: 96px;
+  --size-80: 320px;
+
+  /* Typography */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --text-sm: 0.8125rem;   /* 13px */
+  --text-md: 1rem;        /* 16px */
+  --leading-snug: 1.35;
+  --weight-regular: 400;
+  --weight-bold: 700;
+
+  /* Borders, radii, shadows */
+  --border-1: 1px;
+  --border-2: 2px;
+  --radius-md: 8px;
+  --radius-full: 9999px;
+  --shadow-md: 0 4px 16px rgb(31 30 28 / 0.18);
+
+
+  /* ===================== Tier 2: semantic tokens ===================== */
+
+  /* Page */
+  --color-page-bg: var(--gray-50);
+  --color-page-text: var(--gray-900);
+  --font-family-body: var(--font-sans);
+  --space-page-gutter: var(--space-4);
+
+  /* Bone */
+  --color-bone-fill: var(--bone-100);
+  --color-bone-highlight: var(--bone-50);
+  --color-bone-shade: var(--bone-300);
+  --color-bone-outline: var(--bone-600);
+  --stroke-bone-outline: var(--border-1);
+
+  /* Muscle at rest (not working) */
+  --color-muscle-rest-fill: var(--rose-200);
+  --color-muscle-rest-outline: var(--rose-500);
+  --color-muscle-fibre: var(--rose-500);
+  --color-tendon-fill: var(--rose-100);
+  --stroke-muscle-outline: var(--border-1);
+
+  /* Active muscles (working): one colour per muscle */
+  --color-biceps-active: var(--vermillion-600);
+  --color-brachialis-active: var(--blue-700);
+  --color-brachioradialis-active: var(--sky-300);
+  --color-triceps-active: var(--green-600);
+
+  /* Caption */
+  --color-caption-text: var(--gray-900);
+  --color-caption-bg: var(--white);
+  --color-caption-border: var(--gray-200);
+  --font-size-caption: var(--text-md);
+  --line-height-caption: var(--leading-snug);
+  --font-weight-caption-name: var(--weight-bold);
+  --size-caption-height: var(--size-24);
+  --space-caption-padding: var(--space-3);
+
+  /* Info icon (i) */
+  --color-info-icon: var(--gray-700);
+  --color-info-icon-bg: var(--white);
+  --color-info-icon-border: var(--gray-500);
+  --color-focus-ring: var(--blue-700);
+  --size-info-icon: var(--size-6);
+  --size-tap-target: var(--size-11);
+  --stroke-info-icon-border: var(--border-1);
+  --stroke-focus-ring: var(--border-2);
+  --radius-info-icon: var(--radius-full);
+  --font-size-info-icon: var(--text-sm);
+  --font-weight-info-icon: var(--weight-bold);
+
+  /* Popover (gravity note) */
+  --color-popover-bg: var(--white);
+  --color-popover-text: var(--gray-700);
+  --color-popover-border: var(--gray-200);
+  --font-size-popover: var(--text-sm);
+  --line-height-popover: var(--leading-snug);
+  --space-popover-padding: var(--space-4);
+  --space-popover-offset: var(--space-2);
+  --size-popover-max-width: var(--size-80);
+  --radius-popover: var(--radius-md);
+  --shadow-popover: var(--shadow-md);
+  --stroke-popover-border: var(--border-1);
+}
