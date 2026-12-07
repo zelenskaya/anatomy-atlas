@@ -1,0 +1,148 @@
+/*
+  styles.css: layout and component styling.
+  Uses semantic tokens from tokens.css only (no raw design values).
+  Mobile-first: one full-height column, the drawing on top, the caption bar below.
+*/
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--color-page-bg);
+  color: var(--color-page-text);
+  font-family: var(--font-family-body);
+}
+
+/* ---------- Page column ---------- */
+
+.atlas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-page-gutter);
+  height: 100vh;   /* fallback for browsers without dvh */
+  height: 100dvh;  /* follows the phone's visible height as browser bars show/hide */
+  padding: var(--space-page-gutter);
+}
+
+/* ---------- Drawing ---------- */
+
+.atlas__figure {
+  display: block;
+  flex: 1 1 auto;   /* takes all the height the caption bar leaves */
+  min-height: 0;    /* lets the SVG shrink inside the flex column */
+  width: 100%;
+  touch-action: none;           /* no page scroll or zoom while dragging */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Caption bar: caption + (i) icon ---------- */
+
+.atlas__caption-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-caption-padding);
+  height: var(--size-caption-height);   /* fixed, so the layout never jumps */
+  padding: 0 var(--space-caption-padding);
+  background: var(--color-caption-bg);
+  border: var(--stroke-popover-border) solid var(--color-caption-border);
+  border-radius: var(--radius-popover);
+}
+
+.atlas__caption {
+  flex: 1 1 auto;
+  margin: 0;
+  max-height: 100%;
+  overflow-y: auto;   /* safety net if a caption is ever longer than the bar */
+  color: var(--color-caption-text);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+
+/* Narrow phones (under 400px, e.g. 320, 360 and 390–393px): smaller caption text so the
+   longest caption fits in the fixed-height bar with some margin. Wider screens are unchanged.
+   The breakpoint is a raw value because CSS variables don't work inside media queries. */
+@media (max-width: 399px) {
+  .atlas__caption {
+    font-size: var(--font-size-caption-narrow);
+  }
+}
+
+/* ---------- (i) info button ---------- */
+
+/* The button is the 44×44 tap area; the visible circle is the inner span. */
+.atlas__info-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--size-tap-target);
+  height: var(--size-tap-target);
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* display: grid above would otherwise override the hidden attribute (used in 1.4). */
+.atlas__info-button[hidden] {
+  display: none;
+}
+
+.atlas__info-button span {
+  display: grid;
+  place-items: center;
+  width: var(--size-info-icon);
+  height: var(--size-info-icon);
+  border: var(--stroke-info-icon-border) solid var(--color-info-icon-border);
+  border-radius: var(--radius-info-icon);
+  background: var(--color-info-icon-bg);
+  color: var(--color-info-icon);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-info-icon);
+  font-weight: var(--font-weight-info-icon);
+}
+
+.atlas__info-button:focus-visible {
+  outline: none;
+}
+
+.atlas__info-button:focus-visible span {
+  outline: var(--stroke-focus-ring) solid var(--color-focus-ring);
+  outline-offset: var(--stroke-focus-ring);
+}
+
+/* ---------- Gravity popover ---------- */
+
+/* Opens just above the caption bar, aligned to the right edge, within the screen. */
+.atlas__popover {
+  position: fixed;
+  inset: auto var(--space-page-gutter)
+         calc(var(--space-page-gutter) + var(--size-caption-height) + var(--space-popover-offset))
+         var(--space-page-gutter);
+  margin: 0 0 0 auto;
+  max-width: var(--size-popover-max-width);
+  padding: var(--space-popover-padding);
+  background: var(--color-popover-bg);
+  color: var(--color-popover-text);
+  border: var(--stroke-popover-border) solid var(--color-popover-border);
+  border-radius: var(--radius-popover);
+  box-shadow: var(--shadow-popover);
+  font-size: var(--font-size-popover);
+  line-height: var(--line-height-popover);
+}
+
+.atlas__popover p {
+  margin: 0;
+}

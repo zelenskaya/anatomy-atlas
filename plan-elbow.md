@@ -36,8 +36,10 @@ The repo has only `CLAUDE.md` and `scope-elbow.md`. No code exists yet. We are b
    - Each muscle path is redrawn every frame from its origin to its insertion, which moves with the forearm.
    - The belly gets thicker as the muscle shortens and thinner as it lengthens, so the change in length is visible.
 5. **Highlight + narration.** The direction of each angle change decides which muscles are working:
-   - **Bending (flexion):** biceps brachii, brachialis and brachioradialis all get the active class and shorten. Each has its own colour so the user can tell all three apart: `--color-biceps-active`, `--color-brachialis-active`, `--color-brachioradialis-active`. Triceps brachii lengthens. Caption, e.g.: *"Brachialis, biceps brachii and brachioradialis contract and shorten, bending the elbow. Triceps brachii relaxes and lengthens."*
-   - **Straightening (extension):** triceps brachii gets the active class and shortens; the three flexors lengthen. Caption, e.g.: *"Triceps brachii contracts and shortens, straightening the elbow. Biceps brachii, brachialis and brachioradialis relax and lengthen."*
+   - **Bending (flexion):** biceps brachii, brachialis and brachioradialis all get the active class and shorten. Each has its own colour so the user can tell all three apart: `--color-biceps-active`, `--color-brachialis-active`, `--color-brachioradialis-active`. Triceps brachii lengthens. Caption: *"Brachialis, biceps brachii and brachioradialis contract, bending the elbow. Triceps brachii lengthens."*
+   - **Straightening (extension):** triceps brachii gets the active class and shortens; the three flexors lengthen. Caption: *"Triceps brachii contracts, straightening the elbow. Brachialis, biceps brachii and brachioradialis lengthen."*
+   - Captions are kept short enough to fit the caption bar in 4 lines at 360px wide. Full TA names are always kept.
+   - The three flexors are always listed in the same order: brachialis, biceps brachii, brachioradialis. Brachialis comes first because it is the main flexor.
    - **Range:** 0° (straight) to 145° (fully bent).
    - **No flicker (dead zone).** The forearm always follows the finger exactly. Only the bending/straightening decision is filtered:
      - We keep a turning-point angle: the furthest angle reached in the current direction.
@@ -80,7 +82,7 @@ The repo has only `CLAUDE.md` and `scope-elbow.md`. No code exists yet. We are b
   - **Accessibility:** the button gets `aria-label="About gravity"`, and its tap area is at least 44×44px even though the icon itself looks small.
   - **Placement:** outside the SVG, so the icon never conflicts with dragging the forearm. The popover opens above the caption and fits within the phone screen.
   - **Styling:** semantic tokens only, e.g. `--color-info-icon`, `--color-popover-bg`, `--color-popover-text`, `--font-size-popover`.
-  - **Draft text:** *"Simplified model: the arm moves without load or gravity. In real life, when you lower your forearm slowly, the elbow flexors (biceps brachii, brachialis and brachioradialis) do the work while lengthening, and the triceps brachii stays mostly quiet."*
+  - **Draft text:** *"Simplified model: the arm moves without load or gravity. In real life, when you lower your forearm slowly, the elbow flexors (brachialis, biceps brachii and brachioradialis) do the work while lengthening, and the triceps brachii stays mostly quiet."*
 
 ## Mechanics check against sources
 - **Brachialis is the main elbow flexor, and it is a pure flexor.** It runs from the distal front of the humerus to the ulnar tuberosity and does not rotate the forearm. [StatPearls: Brachialis](https://www.ncbi.nlm.nih.gov/books/NBK551630/), [Physiopedia: Brachialis](https://www.physio-pedia.com/Brachialis), [Kenhub](https://kenhub.com/en/library/anatomy/brachialis-muscle). Because the ulna doesn't move during supination/pronation, brachialis works whatever the forearm position. [Osmosis](https://www.osmosis.org/answers/brachialis)
