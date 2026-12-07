@@ -12,20 +12,22 @@ Side view, bones, biceps + triceps + brachialis + brachioradialis, drag the fore
 - Use pointer events so mouse and touch share one code path.
 
 ## Out of scope
-Do not add: front view, rotation, header, footer.
+Do not add: front view, rotation, header, footer, modelling gravity or load (only explained in the note).
 
 Interactive elements: only those we have agreed on in the plan or in discussion, and only if each one helps the user understand the elbow. No other buttons or controls. Agreed so far:
 - the draggable forearm
 - tappable structures (bones and muscles) that show their names
 - the (i) icon that opens the gravity note
-- modelling gravity or load (only explained in the note)
 
 
 ## Done when
 - Dragging the forearm changes the elbow angle
-- User can tap or click on upper arm, forearm, biceps, triceps, brachialis, brachioradialis, bones to see their names as captions
+- User can tap or click on humerus, ulna, radius, biceps brachii, brachialis, brachioradialis, triceps brachii to see their names as captions
 - The page does not scroll while dragging
+- The caption and highlight stay after release, until the next drag or tap
 - A trembling finger held at one angle does not make the highlight flicker between bending and straightening
+- The angle stops at 0 degrees and 145 degrees
+- The (i) icon for the browsers that support popovers, opens the gravity note, then closes it again
 - If user drags the forearm to bend the elbow:
     - the biceps shortens
     - the triceps lengthens
@@ -35,9 +37,6 @@ Interactive elements: only those we have agreed on in the plan or in discussion,
     - the brachioradialis shortens
     - brachioradialis is highlighted, in a third colour, separate from biceps and brachialis
     - caption appears and names the working parts
-    - the (i) icon for the browsers that support popovers, opens the gravity note, then closes it again
-    - the caption and highlight stay after release, until the next drag or tap
-    - the angle stops at 0 degrees and 145 degrees
 - If user drags the forearm to straighten the elbow:
     - the triceps shortens
     - the biceps lengthens
