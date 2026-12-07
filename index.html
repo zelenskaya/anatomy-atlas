@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Elbow joint · Anatomy atlas</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="anatomy.js" defer></script>
+  <script src="elbow.js" defer></script>
+</head>
+<body>
+  <main class="atlas">
+    <!-- The arm drawing. Bones and muscles are added in step 2. -->
+    <svg
+      id="elbow"
+      class="atlas__figure"
+      viewBox="0 0 400 400"
+      preserveAspectRatio="xMidYMid meet"
+      role="img"
+      aria-label="Side view of the right elbow: humerus, ulna, radius and the muscles that bend and straighten the elbow"
+    ></svg>
+
+    <div class="atlas__caption-bar">
+      <p id="caption" class="atlas__caption" aria-live="polite" aria-atomic="true">
+        Elbow at rest, bent about 70°. Drag the forearm to bend or straighten it.
+      </p>
+
+      <button
+        type="button"
+        id="info-button"
+        class="atlas__info-button"
+        popovertarget="gravity-note"
+        aria-label="About gravity"
+      ><span aria-hidden="true">i</span></button>
+    </div>
+
+    <div id="gravity-note" class="atlas__popover" popover>
+      <p>
+        Simplified model: the arm moves without load or gravity. In real life,
+        when you lower your forearm slowly, the elbow flexors (biceps brachii,
+        brachialis and brachioradialis) do the work while lengthening, and the
+        triceps brachii stays mostly quiet.
+      </p>
+    </div>
+  </main>
+</body>
+</html>
