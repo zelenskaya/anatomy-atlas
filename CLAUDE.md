@@ -25,3 +25,4 @@ To run the app, use `python3 -m http.server 8000`. Then open http://localhost:80
 - After each step, write short summary of what you have done, then stop and wait until I approve.
 - Do not touch code unrelated to the step.
 - Flag doubts and your decisions: name anything you guessed; or are unsure about; or where you made a decision yourself.
+- Git: I create and switch branches myself. Commit only when I ask, on the current branch. Never create branches, merge, or push.
