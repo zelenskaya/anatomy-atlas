@@ -28,6 +28,9 @@ Interactive elements: only those we have agreed on in the plan or in discussion,
 - A trembling finger held at one angle does not make the highlight flicker between bending and straightening
 - The angle stops at 0 degrees and 145 degrees
 - The (i) icon for the browsers that support popovers, opens the gravity note, then closes it again
+- In browsers without popover support, the (i) icon is hidden
+- On load, the elbow is in resting position (70 degrees), no muscle is highlighted, and a starting caption is shown
+- The caption is announced by screen readers (aria-live="polite")
 - If user drags the forearm to bend the elbow:
     - the biceps shortens
     - the triceps lengthens
