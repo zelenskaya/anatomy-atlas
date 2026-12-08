@@ -3,7 +3,8 @@
 ## Context
 The repo has only `CLAUDE.md` and `scope-elbow.md`. No code exists yet. We are building the first atlas page: a side view of the elbow where the user drags the forearm. The working muscle is highlighted, and a caption names it and explains what is happening. Stack: plain JS, an SVG animated with code, no build step, served with `python3 -m http.server 8000`.
 
-**Status: high-level plan approved on 2026-12-07.** Next, each step is split into smaller steps for your approval before any code is written.
+
+**Conventions** We use anatomy (clinical) convention to measure and describe the elbow angle: straight arm = 0°. Bending increases the number up to about 145–150° at full flexion.
 
 ## Files (all new, at the repo root)
 - `index.html`: the page with the inline SVG, a caption element, and a small (i) info icon that opens a popover with the gravity note. No header, no footer, and no other buttons.
@@ -18,16 +19,26 @@ The repo has only `CLAUDE.md` and `scope-elbow.md`. No code exists yet. We are b
 2. **Static side view.** Right arm seen from the side (lateral view), shoulder at the top-left, hand pointing right, forearm thumb up (radius on top, ulna below).
    - Humerus is fixed.
    - Forearm (ulna + radius) is one SVG group that rotates around the elbow pivot.
+   - **Hand:** an outline of the hand with fingers (outline only, no fill), drawn thumb up, inside the forearm group. It moves and can be dragged with the forearm, but tapping it shows no name.
    - Muscles, each running from a fixed origin on the arm to an insertion that moves with the forearm:
      - **Biceps brachii:** front of the arm → radial tuberosity.
      - **Brachialis:** deep to the biceps, lower front of the humerus → ulnar tuberosity.
      - **Brachioradialis:** lateral supracondylar ridge of the humerus → lower end of the radius, just above the styloid process. It is clearly visible in a lateral view, running along the forearm.
      - **Triceps brachii:** back of the arm → olecranon.
-   - **Starting state: resting position.** The page opens with the elbow at `REST_ANGLE_DEG = 70` flexion. That is the elbow's resting (loose-packed) position, where the joint is most relaxed ([Physiopedia: Functional Anatomy of the Elbow](https://physio-pedia.com/Functional_Anatomy_of_the_Elbow), [BYU-I Kinesiology, ch. 8](https://books.byui.edu/the_introduction_and_application_of_kinesiology_biomechanics_and_assessment/chapter_8)).
+   - **Starting state: resting position.**
+    The page opens with the elbow at `REST_ANGLE_DEG = 70` flexion. That is the elbow's resting (loose-packed) position, where the joint is most relaxed ([Physiopedia: Functional Anatomy of the Elbow](https://physio-pedia.com/Functional_Anatomy_of_the_Elbow), [BYU-I Kinesiology, ch. 8](https://books.byui.edu/the_introduction_and_application_of_kinesiology_biomechanics_and_assessment/chapter_8)).
      - No muscle is highlighted.
      - Starting caption (draft): *"Elbow at rest, bent about 70°. Drag the forearm to bend or straighten it."*
+   - **Smaller steps (approved 2026-12-08).** `rules-reviewer` runs after each one, before reporting.
+     - **2.1 Structure data:** the 7 structures in `anatomy.js`, each with TA2 ID and English TA name. IDs that can't be confirmed get `// TODO verify`.
+     - **2.2 Arm geometry:** key points in SVG units at the top of `elbow.js`: elbow pivot, humerus ends, forearm length, each muscle's origin and insertion, and the hand outline (wrist, palm, fingers).
+     - **2.3 Bones + hand:** humerus as fixed shapes in `index.html`; ulna, radius and hand outline inside the forearm group, which `elbow.js` rotates to `REST_ANGLE_DEG`. Bone and hand styling (classes in `styles.css`, semantic tokens such as `--color-hand-outline`, `--stroke-hand-outline`) is done here, so the checkpoint shows the real look.
+     - **Checkpoint:** stop and show screenshots of the drawing at 360×640 and 390×844, without muscles, so the bone structure can be checked. Continue only after approval.
+     - **2.4 Muscles:** one function in `elbow.js` draws a muscle from origin to insertion (belly tapering into a paler tendon, fibre lines). Here it runs once, at the resting angle; step 4 reuses it every frame.
+     - **2.5 Muscle styling:** classes in `styles.css` for muscle, tendon and fibre lines, semantic tokens only.
+     - **2.6 Check:** run the local server and look at the drawing at 360×640 and 390×844.
 3. **Drag the forearm.**
-   - The whole forearm group is the grab area.
+   - The whole forearm group, hand included, is the grab area.
    - Pointer events (`pointerdown/move/up`) plus `setPointerCapture`.
    - `touch-action: none` on the SVG stops page scrolling.
    - Angle = `atan2` from the elbow pivot to the pointer, clamped to the range from full extension to about 145° flexion. The forearm group is rotated to that angle.
@@ -50,7 +61,7 @@ The repo has only `CLAUDE.md` and `scope-elbow.md`. No code exists yet. We are b
        - If the finger overshoots 145° (or 0°), the turning point stays at the limit.
        - When the finger comes back, the arm only starts moving once the finger re-enters the range. The direction flips after the arm has visibly moved the threshold away from the limit.
        - The highlight never changes while the arm is standing still.
-6. **Tap/click for names.** Tapping the humerus, ulna, radius, biceps brachii, brachialis, brachioradialis or triceps brachii shows its TA name in the caption. A forearm tap is told apart from a drag by a small movement threshold (about 5px).
+6. **Tap/click for names.** Tapping the humerus, ulna, radius, biceps brachii, brachialis, brachioradialis or triceps brachii shows its TA name in the caption. A forearm tap is told apart from a drag by a small movement threshold (about 5px). Tapping the hand shows no name, and the caption stays as it is.
 7. **Caption accessibility.** The caption element gets `aria-live="polite"` and `aria-atomic="true"`. Screen readers then read each new caption in full once they finish speaking, without interrupting. Because of the dead zone, the caption only changes on a real direction change, so a screen reader isn't flooded with updates during a drag.
 8. **Check against "Done when".** Go through every item in scope-elbow.md on desktop and in mobile emulation.
 
@@ -83,6 +94,7 @@ The repo has only `CLAUDE.md` and `scope-elbow.md`. No code exists yet. We are b
   - **Placement:** outside the SVG, so the icon never conflicts with dragging the forearm. The popover opens above the caption and fits within the phone screen.
   - **Styling:** semantic tokens only, e.g. `--color-info-icon`, `--color-popover-bg`, `--color-popover-text`, `--font-size-popover`.
   - **Draft text:** *"Simplified model: the arm moves without load or gravity. In real life, when you lower your forearm slowly, the elbow flexors (brachialis, biceps brachii and brachioradialis) do the work while lengthening, and the triceps brachii stays mostly quiet."*
+  - **SVG coordinates** SVG geometry is implemented via raw values: points and length inside the viewBox.
 
 ## Mechanics check against sources
 - **Brachialis is the main elbow flexor, and it is a pure flexor.** It runs from the distal front of the humerus to the ulnar tuberosity and does not rotate the forearm. [StatPearls: Brachialis](https://www.ncbi.nlm.nih.gov/books/NBK551630/), [Physiopedia: Brachialis](https://www.physio-pedia.com/Brachialis), [Kenhub](https://kenhub.com/en/library/anatomy/brachialis-muscle). Because the ulna doesn't move during supination/pronation, brachialis works whatever the forearm position. [Osmosis](https://www.osmosis.org/answers/brachialis)
@@ -120,7 +132,7 @@ The repo has only `CLAUDE.md` and `scope-elbow.md`. No code exists yet. We are b
     - The triceps lights up only after the arm has visibly moved about 3° away from 145°.
     - The same happens at 0°, with the directions swapped.
   - **Swing behind the elbow:** move the pointer far round behind the elbow. The arm must not jump from one limit to the other.
-- Desktop, click each of the 7 parts (humerus, ulna, radius, biceps brachii, brachialis, brachioradialis, triceps brachii): the caption shows its English TA name. No IDs or TODO text appear anywhere on the page.
+- Desktop, click each of the 7 parts (humerus, ulna, radius, biceps brachii, brachialis, brachioradialis, triceps brachii): the caption shows its English TA name. No IDs or TODO text appear anywhere on the page. Clicking the hand changes nothing; dragging from the hand moves the forearm.
 - Mobile: use Chrome DevTools device mode, plus a real phone if you can. Dragging with touch does not scroll the page. The image and caption fit on one screen with no scrolling, checked at about 360×640 and 390×844. Check the no-flicker test with a real finger too.
 - Info popover:
   - Tapping or clicking (i) opens the gravity note, and the open popover fits on screen at both sizes.
