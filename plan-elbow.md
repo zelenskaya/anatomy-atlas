@@ -29,13 +29,25 @@ The repo has only `CLAUDE.md` and `scope-elbow.md`. No code exists yet. We are b
     The page opens with the elbow at `REST_ANGLE_DEG = 70` flexion. That is the elbow's resting (loose-packed) position, where the joint is most relaxed ([Physiopedia: Functional Anatomy of the Elbow](https://physio-pedia.com/Functional_Anatomy_of_the_Elbow), [BYU-I Kinesiology, ch. 8](https://books.byui.edu/the_introduction_and_application_of_kinesiology_biomechanics_and_assessment/chapter_8)).
      - No muscle is highlighted.
      - Starting caption (draft): *"Elbow at rest, bent about 70°. Drag the forearm to bend or straighten it."*
-   - **Smaller steps (approved 2026-12-08).** `rules-reviewer` runs after each one, before reporting.
-     - **2.1 Structure data:** the 7 structures in `anatomy.js`, each with TA2 ID and English TA name. IDs that can't be confirmed get `// TODO verify`.
+   - **Rules for the smaller steps:**
+     - `rules-reviewer` runs after each smaller step, before reporting.
+     - **Linking shapes to structures (applies to 2.3 and 2.4):** all the shapes of one structure sit in one `<g>` with a `data-ta2` attribute, e.g. `<g class="muscle" data-ta2="2464">` holding the biceps shape. The code finds a structure (highlight, step 5) and names a tapped shape (step 6) through the `data-ta2` of its `<g>`. The hand's `<g>` has no `data-ta2`, because it has no name.
+     - **Drawing order, back to front (applies to 2.3 and 2.4).** SVG paints in document order, so later shapes sit on top.
+       1. Humerus
+       2. Forearm group: ulna, then radius (lateral view: the radius is nearer the viewer), then hand outline
+       3. Brachialis (deepest muscle, lies on the humerus)
+       4. Triceps brachii
+       5. Biceps brachii (covers the brachialis)
+       6. Brachioradialis (superficial on the lateral side of the forearm)
+       - Muscles sit in one muscles `<g>` after the forearm group, so they are always drawn over the bones, also while the forearm rotates.
+   - **Smaller steps (approved 2026-12-08):**
+     - **2.1 Structure data:** the 7 structures in `anatomy.js`, each with TA2 ID and English TA name, looked up by TA2 ID. IDs that can't be confirmed get `// TODO verify`.
+     - **Checkpoint:** After 2.1, stop; Anna checks all 7 IDs in TA2 Viewer before 2.2.
      - **2.2 Arm geometry:** key points in SVG units at the top of `elbow.js`: elbow pivot, humerus ends, forearm length, each muscle's origin and insertion, and the hand outline (wrist, palm, fingers).
-     - **2.3 Bones + hand:** humerus as fixed shapes in `index.html`; ulna, radius and hand outline inside the forearm group, which `elbow.js` rotates to `REST_ANGLE_DEG`. Bone and hand styling (classes in `styles.css`, semantic tokens such as `--color-hand-outline`, `--stroke-hand-outline`) is done here, so the checkpoint shows the real look.
+     - **2.3 Bones + hand:** humerus as fixed shapes in `index.html`, in its own `<g data-ta2>`; ulna, radius (each in its own `<g data-ta2>`) and the hand outline (`<g>` without `data-ta2`) inside the forearm group, which `elbow.js` rotates to `REST_ANGLE_DEG`. Bone and hand styling (flat colours, classes in `styles.css`, semantic tokens such as `--color-hand-outline`, `--stroke-hand-outline`) is done here, so the checkpoint shows the real look.
      - **Checkpoint:** stop and show screenshots of the drawing at 360×640 and 390×844, without muscles, so the bone structure can be checked. Continue only after approval.
-     - **2.4 Muscles:** one function in `elbow.js` draws a muscle from origin to insertion (belly tapering into a paler tendon, fibre lines). Here it runs once, at the resting angle; step 4 reuses it every frame.
-     - **2.5 Muscle styling:** classes in `styles.css` for muscle, tendon and fibre lines, semantic tokens only.
+     - **2.4 Muscles:** one function in `elbow.js` draws a muscle from origin to insertion as a simple tapered shape with a flat fill (see "Art style"), inside that muscle's `<g data-ta2>`. Here it runs once, at the resting angle; step 4 reuses it every frame.
+     - **2.5 Muscle styling:** classes in `styles.css` for muscles (flat fill + outline), semantic tokens only.
      - **2.6 Check:** run the local server and look at the drawing at 360×640 and 390×844.
 3. **Drag the forearm.**
    - The whole forearm group, hand included, is the grab area.
@@ -61,7 +73,7 @@ The repo has only `CLAUDE.md` and `scope-elbow.md`. No code exists yet. We are b
        - If the finger overshoots 145° (or 0°), the turning point stays at the limit.
        - When the finger comes back, the arm only starts moving once the finger re-enters the range. The direction flips after the arm has visibly moved the threshold away from the limit.
        - The highlight never changes while the arm is standing still.
-6. **Tap/click for names.** Tapping the humerus, ulna, radius, biceps brachii, brachialis, brachioradialis or triceps brachii shows its TA name in the caption. A forearm tap is told apart from a drag by a small movement threshold (about 5px). Tapping the hand shows no name, and the caption stays as it is.
+6. **Tap/click for names.** Tapping the humerus, ulna, radius, biceps brachii, brachialis, brachioradialis or triceps brachii shows its TA name in the caption: the code goes from the tapped shape up to its `<g data-ta2>` and looks the name up in `anatomy.js`. A forearm tap is told apart from a drag by a small movement threshold (about 5px). Tapping the hand shows no name, and the caption stays as it is.
 7. **Caption accessibility.** The caption element gets `aria-live="polite"` and `aria-atomic="true"`. Screen readers then read each new caption in full once they finish speaking, without interrupting. Because of the dead zone, the caption only changes on a real direction change, so a screen reader isn't flooded with updates during a drag.
 8. **Check against "Done when".** Go through every item in scope-elbow.md on desktop and in mobile emulation.
 
@@ -80,10 +92,11 @@ The repo has only `CLAUDE.md` and `scope-elbow.md`. No code exists yet. We are b
   - It's the classic lateral view: radius on top, ulna below, both clearly visible.
 - **Flicker fix:** a dead zone (hysteresis) on the direction decision (step 5), measured on the clamped angle.
 - **Behavioural constants may be raw values in JS** (now also a rule in CLAUDE.md). Numbers that control behaviour, not appearance, live as named constants at the top of `elbow.js`, not in `tokens.css`. Examples: `DIRECTION_THRESHOLD_DEG = 3`, `TAP_MOVE_THRESHOLD_PX = 5`, `MIN_ANGLE_DEG = 0`, `MAX_ANGLE_DEG = 145`. Anything visual (colours, sizes, spacing, fonts) still goes through tokens.
-- **Art style:** as close to an anatomical illustration as SVG allows.
-  - Bones: recognisable outlines (humeral head, shaft, condyles; olecranon; radial head), shaded with gradients.
-  - Muscles: fusiform bellies that taper into paler tendons, fibre lines drawn along the belly, and gradient shading for volume.
-  - The style is still kept clean enough to read at phone size.
+- **Art style (step 2, changed 2026-12-08): flat colours and simple tapered shapes.**
+  - Bones: recognisable outlines (humeral head, shaft, condyles; olecranon; radial head), one flat fill each, no gradients.
+  - Muscles: a simple tapered shape, wide in the middle and narrow at both ends, one flat fill. No fibre lines, no separate tendons, no gradients.
+  - Clean enough to read at phone size.
+  - The earlier, more detailed style (gradient shading, fibre lines, paler tendons) is set aside, not planned for now.
 - **Gravity is not modelled (version 1).** A small (i) icon next to the caption opens a popover that explains the simplification.
   - **How it works:** a popover that opens on tap or click, not a hover tooltip, because hover doesn't exist on touch screens.
     - It's built with the native HTML Popover API: a `<button popovertarget="gravity-note">` plus a `<div id="gravity-note" popover>`.
