@@ -31,7 +31,7 @@ The repo has only `CLAUDE.md` and `scope-elbow.md`. No code exists yet. We are b
      - Starting caption (draft): *"Elbow at rest, bent about 70°. Drag the forearm to bend or straighten it."*
    - **Rules for the smaller steps:**
      - `rules-reviewer` runs after each smaller step, before reporting.
-     - **Linking shapes to structures (applies to 2.3 and 2.4):** all the shapes of one structure sit in one `<g>` with a `data-ta2` attribute, e.g. `<g class="muscle" data-ta2="2464">` holding the biceps shape. The code finds a structure (highlight, step 5) and names a tapped shape (step 6) through the `data-ta2` of its `<g>`. The hand's `<g>` has no `data-ta2`, because it has no name.
+     - **Linking shapes to structures (applies to 2.3 and 2.4):** all the shapes of one structure sit in one `<g>` with a `data-ta2` attribute, e.g. `<g class="muscle" data-ta2=STRUCTURES.bicepsBrachii.ta2>` holding the biceps shape. The code finds a structure (highlight, step 5) and names a tapped shape (step 6) through the `data-ta2` of its `<g>`. The hand's `<g>` has no `data-ta2`, because it has no name.
      - **Drawing order, back to front (applies to 2.3 and 2.4).** SVG paints in document order, so later shapes sit on top.
        1. Humerus
        2. Forearm group: ulna, then radius (lateral view: the radius is nearer the viewer), then hand outline
