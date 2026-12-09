@@ -6,7 +6,7 @@ User drags pieces of body to see how muscles and joints work together. As users 
 
 ## How this is implemented
 - **Technology** This is done via SVG animated with code. 
-- **Semantics** Never write names, IDs or any other data twice. For each ID or any other variable there must be a single source of truth. Examle: TA2 IDs and names live only in `STRUCTURES` in anatomy.js; other files read them from there.
+- **Data** Never write names, IDs or any other data twice. For each ID or any other variable there must be a single source of truth. Example: TA2 IDs and names live only in `STRUCTURES` in anatomy.js; other files read them from there.
 - **Styling** Use two tiers for styling. Never use raw values for semantic tier, always values from primitive tier. One file, tokens.css, defines the primitives and the semantic tokens. All other CSS and JavaScript code should use semantic tokens, and never use raw values or primitive tokens.
     - Use primitive tier for raw values: `--red-600`
     - Use semantic tier for a role, pointing to a primitive: `--color-muscle-active`
