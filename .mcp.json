@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "anatomy": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "mcp/anatomy-mcp.js"
+      ],
+      "env": {}
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "anatomy-atlas",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Interactive anatomy atlas, with an MCP server that looks up TA2 IDs on Wikidata",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  }
+}
