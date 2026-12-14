@@ -22,6 +22,8 @@ The atlas identifies every structure by its TA2 ID (Terminologia Anatomica 2, th
 - Anything uncertain goes to a person.
 - If there is an exact match, then there is no second search.
 - If the exact match query fails, and search two finds nothing, or fails to connect, the result is `failed to connect`.
+- If exact-match query fails, search two finds similar items, the result is the list, with a note that the exact-match check failed.
+- If exact-match query has zero exact matches, but there are Wikidata items that contain that search term, then search two runs. And if it fails, the result is a list of results from search one with a note that second search failed.
 - Similar candidated from Wikidata are not capped. If Wikidata limits the rsults, the output says the list is incomplete.
 - On HTTP 429 the tool waits and retries once, then reports failure.
 - Transport is stdio. stdout carries MCP messages, so all logs go to stderr.
