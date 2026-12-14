@@ -195,42 +195,47 @@ async function searchWikidata(name) {
   };
 }
 
-// Runs both parts. If either fails, throws an Error naming every part
-// that failed. Otherwise merges results: an item is either exact or
-// similar, never both, and appears once.
-async function lookup(name) {
-  const [sparql, search] = await Promise.allSettled([querySparql(name), searchWikidata(name)]);
+// Waits for one part. Returns { value } on success, or { error } with a
+// message that names the part. Errors from getJson already carry their
+// part; any other error (e.g. a response with an unexpected shape) gets
+// its part named here.
+async function settle(part, promise) {
+  try {
+    return { value: await promise };
+  } catch (err) {
+    console.error('anatomy-mcp:', err);
+    return { error: err instanceof LookupError ? err.message : `${part} (unexpected response: ${err.message})` };
+  }
+}
 
-  const parts = [
-    { part: PART_SPARQL, result: sparql },
-    { part: PART_SEARCH, result: search },
-  ];
-  const failures = parts.filter(({ result }) => result.status === 'rejected');
-  if (failures.length > 0) {
-    for (const { result } of failures) console.error('anatomy-mcp:', result.reason);
-    // Errors from getJson already carry their part; any other error (e.g. a
-    // response with an unexpected shape) gets its part named here.
-    const message = failures
-      .map(({ part, result }) =>
-        result.reason instanceof LookupError
-          ? result.reason.message
-          : `${part} (unexpected response: ${result.reason.message})`)
-      .join('; ');
-    throw new Error(message);
+// Runs the parts one after the other:
+//   part 1 finds an exact match          -> return it; part 2 never runs
+//   part 1 failed, part 2 failed/empty   -> throw (the tool says "failed to connect")
+//   part 1 failed, part 2 found items    -> part 2's items, with exactError set
+//   part 1 ok, part 2 failed             -> part 1's similar items, with searchError set
+//   both ok                              -> both parts' similar items, merged
+// In the merged list an item appears once.
+async function lookup(name) {
+  const sparql = await settle(PART_SPARQL, querySparql(name));
+  if (sparql.value && sparql.value.exact.length > 0) return { exact: sparql.value.exact, similar: [] };
+
+  const search = await settle(PART_SEARCH, searchWikidata(name));
+  if (sparql.error && (search.error || search.value.items.length === 0)) {
+    throw new Error([sparql.error, search.error].filter(Boolean).join('; '));
   }
 
-  const { exact } = sparql.value;
-  const exactQids = new Set(exact.map((item) => item.qid));
   const similar = new Map();
-  for (const item of [...sparql.value.similar, ...search.value.items]) {
-    if (!exactQids.has(item.qid) && !similar.has(item.qid)) similar.set(item.qid, item);
+  for (const item of [...(sparql.value?.similar ?? []), ...(search.value?.items ?? [])]) {
+    if (!similar.has(item.qid)) similar.set(item.qid, item);
   }
   return {
-    exact,
+    exact: [],
     similar: [...similar.values()],
-    searchComplete: search.value.complete,
-    searchTotal: search.value.total,
-    searchFound: search.value.returned,
+    exactError: sparql.error ?? null,
+    searchError: search.error ?? null,
+    searchComplete: search.value?.complete ?? true,
+    searchTotal: search.value?.total,
+    searchFound: search.value?.returned,
   };
 }
 
@@ -243,11 +248,13 @@ function formatItem(item, mark) {
   return `- ${mark}: ${label} — ${idWord}: ${ids} — ${item.link}`;
 }
 
-// Turns a lookup result into the tool's text answer.
-//   exact match(es) -> only those; similar items are ignored
-//   similar only    -> all similar items, plus a note if the list is incomplete
-//   nothing         -> "not found"
-function formatResult({ exact, similar, searchComplete, searchTotal, searchFound }) {
+// Turns a lookup result for `name` into the tool's text answer.
+//   exact match(es)        -> only those
+//   exact-match check failed -> similar items, plus a line saying the check failed
+//   similar search failed  -> names that contain `name`, plus a line saying the search failed
+//   similar only           -> all similar items, plus a note if the list is incomplete
+//   nothing                -> "not found" (only when both parts worked)
+function formatResult({ exact, similar, exactError, searchError, searchComplete, searchTotal, searchFound }, name) {
   if (exact.length === 1) {
     return ['Exact match:', formatItem(exact[0], 'exact')].join('\n');
   }
@@ -256,6 +263,23 @@ function formatResult({ exact, similar, searchComplete, searchTotal, searchFound
   }
   const incompleteNote =
     `Incomplete list: Wikidata's search reported ${searchTotal} results but returned only ${searchFound}.`;
+
+  if (searchError) {
+    const head = similar.length === 0
+      ? [`No exact match. No names contain "${name}".`]
+      : [`No exact match. ${similar.length} names contain "${name}":`, ...similar.map((item) => formatItem(item, 'similar'))];
+    return [...head, `Similar items search failed: ${searchError}.`].join('\n');
+  }
+
+  if (exactError) {
+    const lines = [
+      `Exact-match check failed: ${exactError}.`,
+      `${similar.length} similar items:`,
+      ...similar.map((item) => formatItem(item, 'similar')),
+    ];
+    if (!searchComplete) lines.push(incompleteNote);
+    return lines.join('\n');
+  }
 
   if (similar.length === 0) {
     // "not found" only when the search was complete; otherwise say so.
@@ -290,7 +314,7 @@ server.registerTool(
     } catch (err) {
       return { content: [{ type: 'text', text: `failed to connect: ${err.message}` }], isError: true };
     }
-    return { content: [{ type: 'text', text: formatResult(result) }] };
+    return { content: [{ type: 'text', text: formatResult(result, name) }] };
   },
 );
 
