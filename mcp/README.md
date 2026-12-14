@@ -20,7 +20,8 @@ The atlas identifies every structure by its TA2 ID (Terminologia Anatomica 2, th
 ## Design decisions
 - Facts come from an outside source, rather than the model's memory.
 - Anything uncertain goes to a person.
-- If either query fails, the whole result is `failed to connect`.
+- If the exact match query succeeds, then there is no second search.
+- If the exact match query fails, and search two finds nothing, the result is `failed to connect`.
 - Similar candidated from Wikidata are not capped. If Wikidata limits the rsults, the output says the list is incomplete.
 - On HTTP 429 the tool waits and retries once, then reports failure.
 - Transport is stdio. stdout carries MCP messages, so all logs go to stderr.
