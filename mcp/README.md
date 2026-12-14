@@ -4,7 +4,7 @@ An MCP server with one tool, lookup_ta2_id. It gives Claude Code a reliable way 
 ## Why
 Anatomical atlas is a tool to help users learn about their body, prevent injuries, and strengthen their body in a healthy way.
 
-The atlas identifies every structure by its TA2 ID (Terminologia Anatomica 2, the international standard for anatoomical terms). An AI model writing these IDs from its training data can get them wrong. This tool makes Claude Code fetch the ID from Wikidata (property P7173) and have human review the anatomy part.
+The atlas identifies every structure by its TA2 ID (Terminologia Anatomica 2, the international standard for anatomical terms). An AI model writing these IDs from its training data can get them wrong. This tool makes Claude Code fetch the ID from Wikidata (property P7173) and have human review the anatomy part.
 
 ## How it works
 - Input: the English TA name, as written in anatomy.js.
@@ -24,7 +24,7 @@ The atlas identifies every structure by its TA2 ID (Terminologia Anatomica 2, th
 - If exact-match query fails, search two finds similar items, the result is the list, with a note that the exact-match check failed.
 - Whenever there's no exact match, then search two runs. And if it fails, the result is a list of results from search one with a note that second search failed. If no names contain that term, the function returns "No exact match. No names contain "". Similar items search failed.".
 - Similar candidates from Wikidata are not capped. If Wikidata limits the results, the output says the list is incomplete.
-- On HTTP 429 and 502 timeouts the tool waits and retries once, then reports failure.
+- On HTTP 429, 502 or a timeout the tool waits and retries once, then reports failure.
 - Transport is stdio. stdout carries MCP messages, so all logs go to stderr.
 
 ## Verified
