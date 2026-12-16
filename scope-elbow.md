@@ -19,8 +19,21 @@ Interactive elements: only those we have agreed on in the plan or in discussion,
 - tappable structures (bones and muscles) that show their names
 - the (i) icon that opens the gravity note
 
+## Floor A: Done when
+Ship first; the atlas pauses after this.
+- Bones (humerus, ulna, radius) and the hand are drawn; biceps brachii is the only muscle
+- Dragging the forearm changes the elbow angle; the biceps follows the angle
+- The page does not scroll while dragging
+- The angle stops at 0 degrees and 145 degrees
+- On load: resting position (70 degrees), no highlight, starting caption shown
+- Bending: biceps is highlighted, caption names it and explains bending
+- A trembling finger held at one angle does not make the highlight flicker
+- The caption is announced by screen readers (aria-live="polite")
+- (i) popover works; hidden without popover support
+- Mobile: not broken at 360px
+- Live at a public URL, with a 5-line README: what, why, how I directed Claude Code (CLAUDE.md, plan mode, what I rejected in review)
 
-## Done when
+## Full v1: Done when
 - Dragging the forearm changes the elbow angle
 - User can tap or click on humerus, ulna, radius, biceps brachii, brachialis, brachioradialis, triceps brachii to see their names as captions
 - The page does not scroll while dragging
