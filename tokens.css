@@ -67,6 +67,9 @@
   --radius-full: 9999px;
   --shadow-md: 0 4px 16px rgb(31 30 28 / 0.18);
 
+  /* Fractions */
+  --fraction-95: 0.95;
+
 
   /* ===================== Tier 2: semantic tokens ===================== */
 
@@ -82,6 +85,13 @@
   --color-bone-shade: var(--bone-300);
   --color-bone-outline: var(--bone-600);
   --stroke-bone-outline: var(--border-1);
+
+  /* Arm drawing: the most of the canvas width or height it may fill */
+  --fraction-arm-max-canvas: var(--fraction-95);
+
+  /* Hand (outline only, no fill) */
+  --color-hand-outline: var(--gray-700);
+  --stroke-hand-outline: var(--border-2);
 
   /* Muscle at rest (not working) */
   --color-muscle-rest-fill: var(--rose-200);

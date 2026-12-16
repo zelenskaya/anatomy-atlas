@@ -46,6 +46,22 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* ---------- Bones and hand (shapes built by elbow.js) ---------- */
+
+.bone {
+  fill: var(--color-bone-fill);
+  stroke: var(--color-bone-outline);
+  stroke-width: var(--stroke-bone-outline);
+  stroke-linejoin: round;
+}
+
+.hand {
+  fill: none;
+  stroke: var(--color-hand-outline);
+  stroke-width: var(--stroke-hand-outline);
+  stroke-linejoin: round;
+}
+
 /* ---------- Caption bar: caption + (i) icon ---------- */
 
 .atlas__caption-bar {

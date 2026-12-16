@@ -1,7 +1,14 @@
 /*
-  anatomy.js: structure data for the elbow page.
+  anatomy.js: anatomical data, the single source for other files.
 
-  Each structure gets its TA2 ID and English TA name.
+  It holds:
+  - STRUCTURES: each structure's TA2 ID and English TA name.
+  - BODY_MM: body measurements (ANSUR II men), in mm.
+  - ESTIMATED_MM, ESTIMATED_RATIOS: sizes the sources don't give; each is
+    an estimate, logged in estimates.md (E1, E2, …).
+  - ATTACHMENTS: muscle attachment points from the Arm26 model.
+
+  STRUCTURES:
   This file is the only place where TA2 IDs are written. Other code reads
   them through the code name, e.g. STRUCTURES.bicepsBrachii.ta2.
   In the SVG, each structure's <g> carries its code name as
@@ -26,4 +33,59 @@ const STRUCTURES = {
   brachialis:      { ta2: 2469, name: 'brachialis' },
   brachioradialis: { ta2: 2496, name: 'brachioradialis' },
   tricepsBrachii:  { ta2: 2471, name: 'triceps brachii' },
+};
+
+/* ---------- Body measurements ----------
+  One population for every measured body length, for every body part:
+  ANSUR II, US Army men, n = 4,082
+  (Gordon et al. 2014, NATICK/TR-15/007). Public data and the landmark
+  definitions (Measurer's Handbook, NATICK/TR-11/017):
+  https://www.openlab.psu.edu/ansur2/
+  Means in mm, computed from ANSUR_II_MALE_Public.csv on 2026-12-16.
+  The comment names the ANSUR II column. */
+const BODY_MM = {
+  upperArm:           335.2,  // acromionradialelength: shoulder tip → elbow
+  forearm:            267.9,  // radialestylionlength: elbow → wrist
+  hand:               193.3,  // handlength: wrist crease → middle fingertip
+  palm:               116.5,  // palmlength: wrist crease → middle finger base
+  handBreadth:         88.3,  // handbreadth: across the knuckles
+  wristCircumference: 175.9,  // wristcircumference
+};
+
+/* ---------- Estimates ----------
+  Sizes that ANSUR II does not measure. Each one is an estimate, some taken
+  from other populations; its row number in estimates.md (source, population,
+  how to check) is given as E1, E2, … */
+const ESTIMATED_MM = {
+  thumbMetacarpal:     44,    // E1
+  humeralHeadDiameter: 46.2,  // E3
+  humerusShaftWidth:   22.9,  // E4
+  ulnaShaftWidth:      12.9,  // E4
+  radiusShaftWidth:    12.1,  // E4
+  distalHumerusWidth:  30.5,  // E5
+  ulnaProximalWidth:   25,    // E6
+  radialHeadDiameter:  21,    // E6
+  radiusDistalWidth:   20,    // E6
+};
+
+const ESTIMATED_RATIOS = {
+  wristBreadthPerCircumference: 1 / 3,  // E7
+  // Length of each finger (phalanges only) compared with the middle finger: E8.
+  // Listed from the back of the hand (little) to the front (index): the
+  // drawing places the fingers in this order.
+  fingerLength: { little: 0.748, ring: 0.959, middle: 1, index: 0.883 },
+  thumbLength: 0.598,  // thumb phalanges compared with the middle finger: E8
+  thumbWidthPerFinger: 1.15,  // thumb width compared with a finger: E9
+};
+
+/* ---------- Muscle attachments ----------
+  From the Arm26 model (OpenSim; CC BY 3.0; adapted from Holzbaur, Murray &
+  Delp 2005, Ann Biomed Eng 33:829–840):
+  https://github.com/opensim-org/opensim-models/blob/master/Models/Arm26/arm26.osim
+  Each point is measured from a joint centre, seen from the side, as a
+  fraction of the humerus length (shoulder centre → elbow centre, 0.2904 m
+  in the model). front: + = towards the front. down: + = downwards. */
+const ATTACHMENTS = {
+  // Olecranon: point TRIlong-P5, measured from the elbow centre
+  tricepsInsertion: { front: -0.0754, down: -0.0360 },
 };
