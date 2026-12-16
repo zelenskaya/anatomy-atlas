@@ -40,34 +40,39 @@ const FOREARM_LENGTH = 130;              // elbow pivot → wrist
 
 // Hand: thumb up, so with the elbow straight the thumb points to the front (right)
 const HAND_LENGTH = 55;                  // wrist → fingertips
+const WRIST = {                          // = ELBOW_PIVOT moved down by FOREARM_LENGTH
+  x: ELBOW_PIVOT.x,
+  y: ELBOW_PIVOT.y + FOREARM_LENGTH,
+};
 const HAND = {
-  wrist:      { x: 130, y: 320 },        // = ELBOW_PIVOT moved down by FOREARM_LENGTH
+  wrist:      WRIST,
   knuckles:   { x: 130, y: 350 },        // end of the palm, where the fingers start
-  fingertips: { x: 130, y: 375 },        // = wrist moved down by HAND_LENGTH
+  fingertips: { x: WRIST.x, y: WRIST.y + HAND_LENGTH },  // = wrist moved down by HAND_LENGTH
   thumbTip:   { x: 148, y: 345 },        // thumb, on the radius side
 };
 
 // Muscles: origin is fixed on the upper arm; insertion is on the forearm and
-// turns with it. TA2 IDs come from anatomy.js (the only place they are
-// written); they match data-ta2 in the SVG.
+// turns with it. `structure` is the code name from STRUCTURES in anatomy.js
+// (the only place TA2 IDs and names are written); it matches data-structure
+// in the SVG.
 const MUSCLES = [
   { // biceps brachii: front of the arm → radial tuberosity
-    ta2: STRUCTURES.bicepsBrachii.ta2,
+    structure: 'bicepsBrachii',
     origin:    { x: 145, y: 45 },
     insertion: { x: 140, y: 212 },
   },
   { // brachialis: lower front of the humerus → ulnar tuberosity
-    ta2: STRUCTURES.brachialis.ta2,
+    structure: 'brachialis',
     origin:    { x: 140, y: 110 },
     insertion: { x: 134, y: 206 },
   },
   { // brachioradialis: lateral supracondylar ridge → lower end of the radius
-    ta2: STRUCTURES.brachioradialis.ta2,
+    structure: 'brachioradialis',
     origin:    { x: 140, y: 150 },
     insertion: { x: 142, y: 310 },
   },
   { // triceps brachii: back of the arm → olecranon
-    ta2: STRUCTURES.tricepsBrachii.ta2,
+    structure: 'tricepsBrachii',
     origin:    { x: 115, y: 45 },
     insertion: { x: 116, y: 184 },
   },

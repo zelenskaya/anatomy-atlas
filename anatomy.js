@@ -4,8 +4,9 @@
   Each structure gets its TA2 ID and English TA name.
   This file is the only place where TA2 IDs are written. Other code reads
   them through the code name, e.g. STRUCTURES.bicepsBrachii.ta2.
-  In the SVG, each structure's <g> carries the same ID as data-ta2="…",
-  so the code can go from a shape to its name here.
+  In the SVG, each structure's <g> carries its code name as
+  data-structure="…" (e.g. data-structure="bicepsBrachii"), so the code
+  can go from a shape to its TA2 ID and name here.
 
   Source of the IDs: the TA2 row in each structure's English Wikipedia
   infobox, read on 2026-12-08. All 7 checked by Anna in TA2 Viewer.
