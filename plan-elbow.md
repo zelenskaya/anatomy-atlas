@@ -13,6 +13,18 @@ The repo has only `CLAUDE.md` and `scope-elbow.md`. No code exists yet. We are b
 - `anatomy.js`: structure data. TA2 ID plus English TA name for each structure.
 - `elbow.js`: drag, geometry, highlight and caption logic. Colours come from CSS classes only, never raw values in JS.
 
+## Floor A (ship first, decided 2026-12-15)
+Run only these steps; everything else in this plan waits.
+- Before 2.3: fix the `anatomy.js` header comment (says `data-ta2`) and the derived values in `HAND` (Data rule).
+- 2.3 Bones + hand → screenshot checkpoint (360×640, 390×844).
+- 2.4–2.5 Biceps brachii only.
+- 3 Drag: unchanged.
+- 4 Biceps follows the angle; thickness change optional.
+- 5 Bending only: biceps highlight + bending caption; dead zone kept. Straightening: no highlight, starting caption shown.
+- Step 7 is already done (aria-live on the caption).
+- Instead of step 8: check scope-elbow.md "Floor A: Done when", then deploy + README.
+Out: brachialis, brachioradialis, triceps, extension highlight, step 6 tap-for-names, full Done when, art polish, mobile beyond "not broken".
+
 ## Steps
 
 1. **Skeleton + tokens.** Create the files and set up the two tiers in `tokens.css`. Mobile-first layout: the SVG fills the width, the caption sits under it, and the (i) icon sits next to the caption.
