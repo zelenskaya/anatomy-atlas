@@ -6,7 +6,7 @@
   - BODY_MM: body measurements (ANSUR II men), in mm.
   - ESTIMATED_MM, ESTIMATED_RATIOS: sizes the sources don't give; each is
     an estimate, logged in estimates.md (E1, E2, …).
-  - ATTACHMENTS: muscle attachment points from the Arm26 model.
+  - ATTACHMENTS: muscle attachment and path points from the Arm26 model.
 
   STRUCTURES:
   This file is the only place where TA2 IDs are written. Other code reads
@@ -66,6 +66,7 @@ const ESTIMATED_MM = {
   ulnaProximalWidth:   25,    // E6
   radialHeadDiameter:  21,    // E6
   radiusDistalWidth:   20,    // E6
+  bicepsBellyWidth:    25.5,  // E13: biceps brachii at its thickest, side view
 };
 
 const ESTIMATED_RATIOS = {
@@ -82,10 +83,33 @@ const ESTIMATED_RATIOS = {
   From the Arm26 model (OpenSim; CC BY 3.0; adapted from Holzbaur, Murray &
   Delp 2005, Ann Biomed Eng 33:829–840):
   https://github.com/opensim-org/opensim-models/blob/master/Models/Arm26/arm26.osim
-  Each point is measured from a joint centre, seen from the side, as a
-  fraction of the humerus length (shoulder centre → elbow centre, 0.2904 m
-  in the model). front: + = towards the front. down: + = downwards. */
+  Each point is measured from a joint centre (named for each point below),
+  seen from the side, as a fraction of the humerus length (shoulder centre
+  → elbow centre, 0.2904 m in the model). front: + = towards the front.
+  down: + = downwards. */
 const ATTACHMENTS = {
   // Olecranon: point TRIlong-P5, measured from the elbow centre
   tricepsInsertion: { front: -0.0754, down: -0.0360 },
+
+  // Biceps brachii, long head: its whole path in the model, points
+  // BIClong-P1 … P9. Only the long head is drawn (Floor A).
+  bicepsLongHead: {
+    // Measured from the shoulder centre.
+    // P1, supraglenoid tubercle of the shoulder blade (E12)
+    origin: { front: -0.0747, down: -0.0361 },
+    // The path passes through these, in order: P2 (shoulder blade), then
+    // P3–P8 on the humerus (over the humeral head, down the front of the arm)
+    via: [
+      { front: -0.0393, down: -0.0720 },  // P2
+      { front:  0.0734, down: -0.0617 },  // P3
+      { front:  0.0819, down:  0.0176 },  // P4
+      { front:  0.0463, down:  0.0973 },  // P5
+      { front:  0.0368, down:  0.2664 },  // P6
+      { front:  0.0586, down:  0.4175 },  // P7
+      { front:  0.0785, down:  0.6040 },  // P8
+    ],
+    // Measured from the elbow centre.
+    // P9, radial tuberosity; it turns with the forearm
+    insertion: { front: 0.0259, down: 0.1666 },
+  },
 };

@@ -12,20 +12,24 @@
 <body>
   <main class="atlas">
     <!-- The arm drawing. The groups are here; elbow.js builds the shapes
-         inside them and sets the viewBox to fit the arm.
+         inside them, sets the viewBox to fit the arm, and sets aria-label
+         from the structure names in anatomy.js.
          data-structure is the code name in anatomy.js. -->
     <svg
       id="elbow"
       class="atlas__figure"
       preserveAspectRatio="xMidYMid meet"
       role="img"
-      aria-label="Side view of the right arm: humerus, ulna, radius and hand, with the elbow bent at rest"
     >
       <g class="bone" data-structure="humerus"></g>
       <g id="forearm">
         <g class="bone" data-structure="ulna"></g>
         <g class="bone" data-structure="radius"></g>
         <g class="hand"></g>
+      </g>
+      <!-- After the forearm, so muscles are always drawn over the bones -->
+      <g id="muscles">
+        <g class="muscle" data-structure="bicepsBrachii"></g>
       </g>
     </svg>
 

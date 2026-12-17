@@ -1,9 +1,10 @@
 /*
   elbow.js: drag, geometry, highlight and caption logic for the elbow page.
 
-  For now: the behavioural constants, the arm geometry, drawing the bones and
-  the hand at the resting angle, and hiding the (i) icon in browsers without
-  popover support. Muscles, dragging and captions come in later steps.
+  For now: the behavioural constants, the arm geometry, drawing the bones,
+  the hand and the biceps brachii at the resting angle, and hiding the (i)
+  icon in browsers without popover support. The other muscles, dragging and
+  captions come in later steps.
 */
 
 'use strict';
@@ -19,6 +20,7 @@ const DIRECTION_THRESHOLD_DEG = 3;  // dead zone before bending/straightening ca
 const TAP_MOVE_THRESHOLD_PX = 5;    // pointer moved less than this = a tap, not a drag
 const FIT_STEP_DEG = 1;             // angle step when checking the arm's reach for the fit
 const FIT_SAMPLE_SPACING = 0.5;     // SVG units between outline points checked for the fit
+const MUSCLE_SAMPLE_SPACING = 1;    // SVG units between the points that build a muscle's outline
 
 /* ---------- Arm geometry ----------
    Points and lengths in SVG units. The shoulder is the origin (0, 0); the
@@ -34,9 +36,10 @@ const FIT_SAMPLE_SPACING = 0.5;     // SVG units between outline points checked 
      the same numbers work at 0°, at 70° and at 145°.
    - Lengths and sizes come from anatomy.js in mm (BODY_MM, ESTIMATED_MM)
      and ratios (ESTIMATED_RATIOS), and are turned into SVG units with mm().
-     Typed in here: the arm's drawn length (ARM_DRAWN_LENGTH), the thumb
-     angle (THUMB_SPREAD_DEG, an estimate: E9) and, until 2.4, the MUSCLES
-     placeholder points. */
+     Typed in here: the arm's drawn length (ARM_DRAWN_LENGTH) and the thumb
+     angle (THUMB_SPREAD_DEG, an estimate: E9).
+   - Muscle points come from ATTACHMENTS in anatomy.js (Arm26), turned
+     into SVG units with attachmentPoint(). */
 
 // The whole straight arm (upper arm + forearm + hand) is this long in SVG
 // units. Its size on screen comes from the fitted viewBox; this number
@@ -103,33 +106,34 @@ const HAND = {
   thumbTip:   pointAlong(THUMB_BASE, THUMB_SPREAD_DEG, THUMB_LENGTH),
 };
 
-// PLACEHOLDER until 2.4: these MUSCLES points are typed in the old coordinate
-// system (elbow at 130, 190), so they don't lie on the arm drawn now. Step 2.4
-// replaces them with points computed from ATTACHMENTS in anatomy.js.
-// Muscles: origin is fixed on the upper arm; insertion is on the forearm and
-// turns with it. `structure` is the code name from STRUCTURES in anatomy.js
-// (the only place TA2 IDs and names are written); it matches data-structure
-// in the SVG.
+// Turns an ATTACHMENTS point (fractions of the humerus length, measured
+// from a joint centre) into SVG units. `joint` is that joint centre:
+// HUMERUS_TOP (the shoulder centre) or ELBOW_PIVOT (the elbow centre).
+function attachmentPoint(joint, fraction) {
+  return {
+    x: joint.x + fraction.front * HUMERUS_LENGTH,
+    y: joint.y + fraction.down * HUMERUS_LENGTH,
+  };
+}
+
+// Muscles. Each one runs along a line through its points:
+// - fixedPoints: on the shoulder blade and the upper arm, in order from the
+//   origin. They never move.
+// - insertion: on the forearm, given with the elbow straight (0°); it
+//   turns with the forearm.
+// `structure` is the code name from STRUCTURES in anatomy.js (the only
+// place TA2 IDs and names are written); it matches data-structure in the SVG.
+// Floor A: only the biceps brachii, and only its long head.
 const MUSCLES = [
-  { // biceps brachii: front of the arm → radial tuberosity
+  { // biceps brachii, long head: shoulder blade → over the humeral head →
+    // down the front of the arm → radial tuberosity
     structure: 'bicepsBrachii',
-    origin:    { x: 145, y: 45 },
-    insertion: { x: 140, y: 212 },
-  },
-  { // brachialis: lower front of the humerus → ulnar tuberosity
-    structure: 'brachialis',
-    origin:    { x: 140, y: 110 },
-    insertion: { x: 134, y: 206 },
-  },
-  { // brachioradialis: lateral supracondylar ridge → lower end of the radius
-    structure: 'brachioradialis',
-    origin:    { x: 140, y: 150 },
-    insertion: { x: 142, y: 310 },
-  },
-  { // triceps brachii: back of the arm → olecranon
-    structure: 'tricepsBrachii',
-    origin:    { x: 115, y: 45 },
-    insertion: { x: 116, y: 184 },
+    fixedPoints: [
+      ATTACHMENTS.bicepsLongHead.origin,
+      ...ATTACHMENTS.bicepsLongHead.via,
+    ].map((point) => attachmentPoint(HUMERUS_TOP, point)),
+    insertion: attachmentPoint(ELBOW_PIVOT, ATTACHMENTS.bicepsLongHead.insertion),
+    bellyWidth: mm(ESTIMATED_MM.bicepsBellyWidth),  // E13
   },
 ];
 
@@ -153,6 +157,18 @@ function pointAlong(start, angleDeg, length) {
   return {
     x: start.x + Math.sin(angle) * length,
     y: start.y + Math.cos(angle) * length,
+  };
+}
+
+// Where a forearm point is when the elbow is bent by `angleDeg`
+// (the same turn as the rotate() on the forearm group).
+function turnAroundElbow(point, angleDeg) {
+  const angle = -angleDeg * Math.PI / 180;
+  const dx = point.x - ELBOW_PIVOT.x;
+  const dy = point.y - ELBOW_PIVOT.y;
+  return {
+    x: ELBOW_PIVOT.x + dx * Math.cos(angle) - dy * Math.sin(angle),
+    y: ELBOW_PIVOT.y + dx * Math.sin(angle) + dy * Math.cos(angle),
   };
 }
 
@@ -282,73 +298,212 @@ function drawHand(group) {
   addShape(group, 'path', { d: d.join(' ') });
 }
 
+/* ---------- Muscles ----------
+   A muscle is one shape along a line through its points: widest
+   (bellyWidth) halfway along, narrowing to a point at both ends (E15).
+   It is redrawn for each elbow angle, because its insertion moves. */
+
+// Points along the line through `points`: every one of `points` itself,
+// and between them a point every `spacing` SVG units. Each one also gets
+// `along`: its distance from the first point, measured along the line.
+function pointsAlongLine(points, spacing) {
+  const result = [];
+  let startAlong = 0;  // distance of the current segment's start from points[0]
+  for (let i = 0; i < points.length - 1; i++) {
+    const start = points[i];
+    const end = points[i + 1];
+    const length = Math.hypot(end.x - start.x, end.y - start.y);
+    // d = 0 is the segment's start, so the line passes exactly through it
+    for (let d = 0; d < length; d += spacing) {
+      result.push({
+        x: start.x + (end.x - start.x) * d / length,
+        y: start.y + (end.y - start.y) * d / length,
+        along: startAlong + d,
+      });
+    }
+    startAlong += length;
+  }
+  const last = points[points.length - 1];
+  result.push({ x: last.x, y: last.y, along: startAlong });
+  return result;
+}
+
+// The SVG path of a muscle along the line through `points`.
+function musclePath(points, bellyWidth) {
+  const centre = pointsAlongLine(points, MUSCLE_SAMPLE_SPACING);
+  const total = centre[centre.length - 1].along;
+  const left = [];
+  const right = [];
+  centre.forEach((point, i) => {
+    // Direction of the line here, from the point before to the point after
+    const before = centre[Math.max(i - 1, 0)];
+    const after = centre[Math.min(i + 1, centre.length - 1)];
+    const length = Math.hypot(after.x - before.x, after.y - before.y);
+    // Unit vector across the line (at right angles to it)
+    const across = {
+      x: -(after.y - before.y) / length,
+      y: (after.x - before.x) / length,
+    };
+    // Half the width: 0 at both ends, bellyWidth / 2 halfway along (E15)
+    const half = bellyWidth / 2 * Math.sin(Math.PI * point.along / total);
+    left.push({ x: point.x + across.x * half, y: point.y + across.y * half });
+    right.push({ x: point.x - across.x * half, y: point.y - across.y * half });
+  });
+  // Down one side, back up the other
+  const outline = [...left, ...right.reverse()];
+  return outline
+    .map((point, i) => `${i === 0 ? 'M' : 'L'} ${point.x} ${point.y}`)
+    .join(' ') + ' Z';
+}
+
+// Draws one muscle (an entry of MUSCLES) inside its <g>, with the elbow
+// bent by `angleDeg`. Anything drawn there before is replaced.
+function drawMuscle(muscle, angleDeg) {
+  const group = structureGroup(muscle.structure);
+  group.replaceChildren();
+  // The straight line from P2 to P3 stands in for Arm26's wrap over the
+  // humeral head (E14).
+  const points = [...muscle.fixedPoints, turnAroundElbow(muscle.insertion, angleDeg)];
+  addShape(group, 'path', { d: musclePath(points, muscle.bellyWidth) });
+}
+
+/* ---------- Pose the arm ---------- */
+
+// Puts the whole drawing at elbow angle `angleDeg`: turns the forearm
+// group and redraws every muscle.
+function poseArm(angleDeg) {
+  // SVG turns clockwise for positive angles (y grows downwards). Bending
+  // moves the forearm to the front (right), which is anticlockwise: hence
+  // the minus.
+  document.getElementById('forearm').setAttribute(
+    'transform',
+    `rotate(${-angleDeg} ${ELBOW_PIVOT.x} ${ELBOW_PIVOT.y})`,
+  );
+  MUSCLES.forEach((muscle) => drawMuscle(muscle, angleDeg));
+}
+
 /* ---------- Draw the arm at the resting angle ---------- */
 
 drawHumerus(structureGroup('humerus'));
 drawUlna(structureGroup('ulna'));
 drawRadius(structureGroup('radius'));
 drawHand(document.querySelector('#forearm .hand'));
+poseArm(REST_ANGLE_DEG);
 
-// SVG turns clockwise for positive angles (y grows downwards). Bending moves
-// the forearm to the front (right), which is anticlockwise: hence the minus.
-document.getElementById('forearm').setAttribute(
-  'transform',
-  `rotate(${-REST_ANGLE_DEG} ${ELBOW_PIVOT.x} ${ELBOW_PIVOT.y})`,
+/* ---------- Label the drawing for screen readers ----------
+   The SVG's aria-label names every structure drawn in it, in drawing
+   order, read from STRUCTURES in anatomy.js (the only place names are
+   written). The hand has no data-structure, so it is added as a word. */
+
+const drawnNames = [...document.querySelectorAll('#elbow [data-structure]')]
+  .map((group) => STRUCTURES[group.dataset.structure].name);
+document.getElementById('elbow').setAttribute(
+  'aria-label',
+  `Side view of the right arm: ${drawnNames.join(', ')} and hand, with the elbow bent at rest`,
 );
 
-/* ---------- Fit the arm to the canvas ----------
-   The viewBox is set to the area the arm covers at every elbow angle from
-   MIN_ANGLE_DEG to MAX_ANGLE_DEG, with a margin around it. With
+/* ---------- Fit the drawing to the canvas ----------
+   The viewBox is set to the area the drawing covers at every elbow angle
+   from MIN_ANGLE_DEG to MAX_ANGLE_DEG, with a margin around it. With
    preserveAspectRatio="xMidYMid meet", that area then fills
    ARM_MAX_CANVAS_FRACTION of the canvas width or height (whichever is
-   tighter), and the arm never leaves the canvas while the forearm turns. */
+   tighter), and nothing leaves the canvas while the forearm turns.
 
-// How much of the canvas the arm may fill: a visual value, so it comes
+   "The drawing" is every shape in the SVG, whatever it is (bone, hand,
+   muscle, a label added later), with no list of parts to keep up to date.
+   For each angle, poseArm() puts everything in place, and each shape is
+   measured where it really is, through its own transforms (such as the
+   forearm's rotate()). */
+
+// How much of the canvas the drawing may fill: a visual value, so it comes
 // from tokens.css (--fraction-arm-max-canvas).
 const ARM_MAX_CANVAS_FRACTION = Number(
   getComputedStyle(document.documentElement).getPropertyValue('--fraction-arm-max-canvas'),
 );
 
-// Points along the outline of every shape in a group, in that group's own
-// coordinates (before any rotation).
-function outlinePoints(group) {
-  const points = [];
-  for (const shape of group.querySelectorAll('path, circle')) {
+// Outline points of a shape, in its own coordinates. Sampling an outline is
+// slow, so the points are kept and reused while the shape's attributes stay
+// the same: each forearm shape is sampled once, then only turned.
+const outlineCache = new Map();
+function outlinePoints(shape) {
+  const key = shape.tagName + [...shape.attributes]
+    .map((attribute) => ` ${attribute.name}=${attribute.value}`).join('');
+  if (!outlineCache.has(key)) {
+    const points = [];
     const total = shape.getTotalLength();
     for (let along = 0; along <= total; along += FIT_SAMPLE_SPACING) {
       const point = shape.getPointAtLength(along);
       points.push({ x: point.x, y: point.y });
     }
+    outlineCache.set(key, points);
   }
-  return points;
+  return outlineCache.get(key);
 }
 
-// Where a forearm point is when the elbow is bent by `angleDeg`
-// (the same turn as the rotate() on the forearm group).
-function turnAroundElbow(point, angleDeg) {
-  const angle = -angleDeg * Math.PI / 180;
-  const dx = point.x - ELBOW_PIVOT.x;
-  const dy = point.y - ELBOW_PIVOT.y;
-  return {
-    x: ELBOW_PIVOT.x + dx * Math.cos(angle) - dy * Math.sin(angle),
-    y: ELBOW_PIVOT.y + dx * Math.sin(angle) + dy * Math.cos(angle),
-  };
-}
-
-function fitArmToCanvas() {
+// The box around everything drawn in the SVG, as it stands now, in the
+// SVG's own units (the units of the viewBox).
+function drawingBox() {
+  const svg = document.getElementById('elbow');
   const box = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
-  function include(point) {
-    box.left = Math.min(box.left, point.x);
-    box.right = Math.max(box.right, point.x);
-    box.top = Math.min(box.top, point.y);
-    box.bottom = Math.max(box.bottom, point.y);
-  }
+  // From screen pixels back to SVG units
+  const fromScreen = svg.getScreenCTM().inverse();
 
-  outlinePoints(structureGroup('humerus')).forEach(include);
-  const forearmPoints = outlinePoints(document.getElementById('forearm'));
-  for (let angle = MIN_ANGLE_DEG; angle <= MAX_ANGLE_DEG; angle += FIT_STEP_DEG) {
-    forearmPoints.forEach((point) => include(turnAroundElbow(point, angle)));
+  for (const shape of svg.querySelectorAll('*')) {
+    // Only things that paint: skip groups (their shapes are measured
+    // one by one) and anything that isn't drawn.
+    if (!(shape instanceof SVGGraphicsElement) || shape instanceof SVGGElement) continue;
+    const toScreen = shape.getScreenCTM();
+    if (!toScreen) continue;
+    // From the shape's own coordinates to SVG units, through all its transforms
+    const m = fromScreen.multiply(toScreen);
+
+    // A turned shape (here: the forearm's) is measured along its outline,
+    // because the corners of its own box would turn with it and stick out
+    // past the real shape. A shape that isn't turned (the humerus, a muscle,
+    // a label) is measured by the corners of its own box: exact, and much
+    // faster than sampling its outline again at every angle.
+    const turned = m.b !== 0 || m.c !== 0;
+    let points;
+    if (turned && shape instanceof SVGGeometryElement) {
+      points = outlinePoints(shape);
+    } else {
+      const b = shape.getBBox();
+      points = [
+        { x: b.x, y: b.y }, { x: b.x + b.width, y: b.y },
+        { x: b.x, y: b.y + b.height }, { x: b.x + b.width, y: b.y + b.height },
+      ];
+    }
+
+    // The stroke is centred on the outline, so half of it lies outside.
+    // (Assumes round line joins, as in styles.css.)
+    const style = getComputedStyle(shape);
+    const halfStroke = style.stroke === 'none'
+      ? 0
+      : parseFloat(style.strokeWidth) / 2 * Math.hypot(m.a, m.b);
+
+    for (const point of points) {
+      const x = m.a * point.x + m.c * point.y + m.e;
+      const y = m.b * point.x + m.d * point.y + m.f;
+      box.left = Math.min(box.left, x - halfStroke);
+      box.right = Math.max(box.right, x + halfStroke);
+      box.top = Math.min(box.top, y - halfStroke);
+      box.bottom = Math.max(box.bottom, y + halfStroke);
+    }
   }
+  return box;
+}
+
+function fitDrawingToCanvas() {
+  const box = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
+  for (let angle = MIN_ANGLE_DEG; angle <= MAX_ANGLE_DEG; angle += FIT_STEP_DEG) {
+    poseArm(angle);
+    const pose = drawingBox();
+    box.left = Math.min(box.left, pose.left);
+    box.right = Math.max(box.right, pose.right);
+    box.top = Math.min(box.top, pose.top);
+    box.bottom = Math.max(box.bottom, pose.bottom);
+  }
+  poseArm(REST_ANGLE_DEG);  // back to the starting position
 
   const width = box.right - box.left;
   const height = box.bottom - box.top;
@@ -362,7 +517,7 @@ function fitArmToCanvas() {
   ].join(' '));
 }
 
-fitArmToCanvas();
+fitDrawingToCanvas();
 
 /* ---------- (i) icon: hide it where popover isn't supported ----------
    About 6% of browsers can't open the gravity note. Hiding the icon there

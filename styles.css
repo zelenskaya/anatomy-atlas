@@ -62,6 +62,18 @@ body {
   stroke-linejoin: round;
 }
 
+/* ---------- Muscles (shapes built by elbow.js) ---------- */
+
+/* At rest: flat fill and an outline. stroke-linejoin: round is needed, not
+   just a look: the canvas fit in elbow.js assumes round corners. A sharp
+   corner at the muscle's pointed ends would stick out past what it measures. */
+.muscle {
+  fill: var(--color-muscle-rest-fill);
+  stroke: var(--color-muscle-rest-outline);
+  stroke-width: var(--stroke-muscle-outline);
+  stroke-linejoin: round;
+}
+
 /* ---------- Caption bar: caption + (i) icon ---------- */
 
 .atlas__caption-bar {
