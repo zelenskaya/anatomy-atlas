@@ -62,11 +62,15 @@ Out: brachialis, brachioradialis, triceps, extension highlight, step 6 tap-for-n
      - **2.5 Muscle styling:** classes in `styles.css` for muscles (flat fill + outline), semantic tokens only.
      - **2.6 Check:** run the local server and look at the drawing at 360×640 and 390×844.
 3. **Drag the forearm.**
-   - The whole forearm group, hand included, is the grab area.
-   - Pointer events (`pointerdown/move/up`) plus `setPointerCapture`.
+   - The whole canvas is the grab area.
+   - Pointer events (`pointerdown/move/up`) plus `setPointerCapture` and `pointercancel`. `pointerup` and `pointercancel` both end the drag.
    - `touch-action: none` on the SVG stops page scrolling.
-   - Angle = `atan2` from the elbow pivot to the pointer, clamped to the range from full extension to about 145° flexion. The forearm group is rotated to that angle.
-   - When the finger is outside the range, the clamp snaps to the **nearer** limit. That way the jump in `atan2` from +180° to −180°, when the finger swings far behind the elbow, can't make the arm leap to the opposite limit.
+   - Angle = `atan2` from the elbow pivot to the pointer. On press(tap or a mouse click) remember the finger's angle and the arm's angle. On move measure the finger's angle again. The change is now minus press. If the change is more than 180°, subtract 360°. If the change is less than -180°, add 360°. New arm angle = arm's angle at press + that change. Clamp the result to 0-145°.
+   - The arm turns by how much the finger's angle has changed, so it never jumps to the finger on press.
+   - There is a 20 screen px radius ignored circle at the pivot, so tiny wobbles do nothing. Drag does not work there, until a pointer moves out of that zone. I will tune that circle later. 
+   - We will need to track if user has ever dragged anything, in order to show hints on how drag works. There must be one "has dragged once" signal for the whole atlas, remembered across sections.
+   - Drag code should not be tied to the forearm only, so other joints can get their own drag zones later. We are not building other zones yet.
+   - Every atlas page must stay one screen tall. The reason: the whole canvas blocks scrolling (`touch-action: none`), so a page taller than the screen could not be scrolled on a phone.
 4. **Muscles follow the angle.**
    - Each muscle path is redrawn every frame from its origin to its insertion, which moves with the forearm.
    - The belly gets thicker as the muscle shortens and thinner as it lengthens, so the change in length is visible.
