@@ -2,9 +2,9 @@
   elbow.js: drag, geometry, highlight and caption logic for the elbow page.
 
   For now: the behavioural constants, the arm geometry, drawing the bones,
-  the hand and the biceps brachii at the resting angle, and hiding the (i)
-  icon in browsers without popover support. The other muscles, dragging and
-  captions come in later steps.
+  the hand and the biceps brachii, dragging the forearm, and hiding the (i)
+  icon in browsers without popover support. The other muscles and captions
+  come in later steps.
 */
 
 'use strict';
@@ -18,6 +18,7 @@ const MAX_ANGLE_DEG = 145;          // fully bent elbow
 const REST_ANGLE_DEG = 70;          // starting position: the elbow's resting position
 const DIRECTION_THRESHOLD_DEG = 3;  // dead zone before bending/straightening can flip
 const TAP_MOVE_THRESHOLD_PX = 5;    // pointer moved less than this = a tap, not a drag
+const DRAG_DEAD_RADIUS_PX = 20;     // around a drag pivot: the pointer does nothing inside this circle
 const FIT_STEP_DEG = 1;             // angle step when checking the arm's reach for the fit
 const FIT_SAMPLE_SPACING = 0.5;     // SVG units between outline points checked for the fit
 const MUSCLE_SAMPLE_SPACING = 1;    // SVG units between the points that build a muscle's outline
@@ -518,6 +519,168 @@ function fitDrawingToCanvas() {
 }
 
 fitDrawingToCanvas();
+
+/* ---------- "Has dragged once" ----------
+   One signal for the whole atlas: has the user ever dragged anything, on
+   any page? Later it decides whether to show hints on how dragging works.
+   It is kept in localStorage, so it is remembered across pages and visits.
+   Storage can be blocked (e.g. some private browsing modes); then the
+   signal simply isn't remembered.
+   Lives here for now; moves to a shared file once there is a second page. */
+
+const HAS_DRAGGED_ONCE_KEY = 'atlas.hasDraggedOnce';
+
+function hasDraggedOnce() {
+  try {
+    return localStorage.getItem(HAS_DRAGGED_ONCE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function rememberDraggedOnce() {
+  try {
+    localStorage.setItem(HAS_DRAGGED_ONCE_KEY, 'true');
+  } catch {
+    // storage blocked: nothing to remember it in
+  }
+}
+
+/* ---------- Drag zones ----------
+   A drag zone turns pointer movement on an element into a joint angle.
+   It knows nothing about the elbow: the elbow below is the first joint to
+   use it, other joints can get their own zones later.
+
+   How the angle follows the pointer:
+   - The pointer's direction from the pivot is measured with atan2.
+   - On each move, only the small step since the last move is taken,
+     wrapped to -180°..180°, and added to a running total. The joint angle
+     is its angle when the drag (re)started plus that total, clamped to
+     minDeg..maxDeg. Adding steps (instead of measuring from the press)
+     means the angle never jumps from one limit to the other when the
+     pointer swings round behind the pivot.
+   - The joint turns by how much the pointer's direction changed, so it
+     never jumps to the pointer when the drag starts.
+   - Inside DRAG_DEAD_RADIUS_PX of the pivot the joint stands still (there
+     the direction swings wildly with tiny moves). When the pointer leaves
+     that circle, the drag starts afresh from where the joint stands now. */
+
+// Keeps `value` between `min` and `max`.
+function clamp(value, min, max) {
+  return Math.min(Math.max(value, min), max);
+}
+
+// Wraps the difference between two atan2 angles into -180°..180°.
+function wrapDeg(deg) {
+  if (deg > 180) return deg - 360;
+  if (deg < -180) return deg + 360;
+  return deg;
+}
+
+// Makes `element` a drag zone for one joint.
+// - pivot(): the joint centre in screen pixels (clientX/clientY), asked
+//   on every move, so it stays right after a resize or rotation.
+// - getAngle() / setAngle(deg): read and set the joint angle.
+// - minDeg, maxDeg: the joint's limits.
+// The joint angle grows anticlockwise on screen, while atan2 (with y
+// growing downwards) grows clockwise: hence the minus on each step.
+function makeDragZone({ element, pivot, getAngle, setAngle, minDeg, maxDeg }) {
+  let drag = null;  // the drag in progress, or null
+
+  function follow(event) {
+    const centre = pivot();
+    const dx = event.clientX - centre.x;
+    const dy = event.clientY - centre.y;
+
+    if (Math.hypot(dx, dy) <= DRAG_DEAD_RADIUS_PX) {
+      drag.started = false;  // start afresh once the pointer leaves the circle
+      return;
+    }
+
+    const pointerDeg = Math.atan2(dy, dx) * 180 / Math.PI;
+    if (!drag.started) {
+      drag.started = true;
+      drag.angleAtStart = getAngle();
+      drag.change = 0;
+    } else {
+      drag.change -= wrapDeg(pointerDeg - drag.lastPointerDeg);
+    }
+    drag.lastPointerDeg = pointerDeg;
+
+    const angle = clamp(drag.angleAtStart + drag.change, minDeg, maxDeg);
+    if (angle !== getAngle()) {
+      setAngle(angle);
+      drag.moved = true;
+    }
+  }
+
+  // Ends the drag in progress, whatever ended it.
+  function endDrag() {
+    if (!drag) return;
+    const { pointerId, moved } = drag;
+    drag = null;
+    element.classList.remove('is-dragging');
+    if (element.hasPointerCapture(pointerId)) {
+      element.releasePointerCapture(pointerId);
+    }
+    if (moved) rememberDraggedOnce();
+  }
+
+  element.addEventListener('pointerdown', (event) => {
+    if (drag) return;                // one pointer at a time: ignore a second finger
+    if (event.button !== 0) return;  // mouse: main button only; touch and pen tip are 0 too
+    drag = { pointerId: event.pointerId, started: false, moved: false };
+    // All moves of this pointer now come here, even outside the element
+    element.setPointerCapture(event.pointerId);
+    element.classList.add('is-dragging');
+    follow(event);
+  });
+
+  element.addEventListener('pointermove', (event) => {
+    if (drag && event.pointerId === drag.pointerId) follow(event);
+  });
+
+  // The pointer lets go, the browser takes the pointer over (e.g. a phone
+  // call), or the capture is lost: the drag ends.
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    element.addEventListener(type, (event) => {
+      if (drag && event.pointerId === drag.pointerId) endDrag();
+    });
+  }
+
+  // The window loses focus or the page is hidden (another app, a call):
+  // the drag ends too, so it doesn't carry on when the user comes back.
+  window.addEventListener('blur', endDrag);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) endDrag();
+  });
+}
+
+/* ---------- Drag the forearm ----------
+   The whole canvas is the grab area; the pivot is the elbow. */
+
+let elbowAngleDeg = REST_ANGLE_DEG;  // the elbow angle the drawing shows now
+
+// ELBOW_PIVOT in screen pixels, through the SVG's current scaling.
+function elbowPivotOnScreen() {
+  const m = document.getElementById('elbow').getScreenCTM();
+  return {
+    x: m.a * ELBOW_PIVOT.x + m.c * ELBOW_PIVOT.y + m.e,
+    y: m.b * ELBOW_PIVOT.x + m.d * ELBOW_PIVOT.y + m.f,
+  };
+}
+
+makeDragZone({
+  element: document.getElementById('elbow'),
+  pivot: elbowPivotOnScreen,
+  getAngle: () => elbowAngleDeg,
+  setAngle: (angleDeg) => {
+    elbowAngleDeg = angleDeg;
+    poseArm(angleDeg);
+  },
+  minDeg: MIN_ANGLE_DEG,
+  maxDeg: MAX_ANGLE_DEG,
+});
 
 /* ---------- (i) icon: hide it where popover isn't supported ----------
    About 6% of browsers can't open the gravity note. Hiding the icon there

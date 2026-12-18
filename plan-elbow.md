@@ -18,7 +18,7 @@ Run only these steps; everything else in this plan waits.
 - Before 2.3: fix the `anatomy.js` header comment (says `data-ta2`) and the derived values in `HAND` (Data rule).
 - 2.3 Bones + hand → screenshot checkpoint (360×640, 390×844).
 - 2.4–2.5 Biceps brachii only.
-- 3 Drag: unchanged.
+- 3 Drag: see step 3.
 - 4 Biceps follows the angle; thickness change optional.
 - 5 Bending only: biceps highlight + bending caption; dead zone kept. Straightening: no highlight, starting caption shown.
 - Step 7 is already done (aria-live on the caption).
@@ -67,7 +67,9 @@ Out: brachialis, brachioradialis, triceps, extension highlight, step 6 tap-for-n
    - `touch-action: none` on the SVG stops page scrolling.
    - Angle = `atan2` from the elbow pivot to the pointer. On press(tap or a mouse click) remember the finger's angle and the arm's angle. On move measure the finger's angle again. The change is now minus press. If the change is more than 180°, subtract 360°. If the change is less than -180°, add 360°. New arm angle = arm's angle at press + that change. Clamp the result to 0-145°.
    - The arm turns by how much the finger's angle has changed, so it never jumps to the finger on press.
+   - **Changed in step 3 (2026-12-18), approved:** the change is added up move by move, not measured from the press. On each move, only the step since the last move is taken, wrapped to -180°..180°, and added to a running total. New arm angle = arm's angle at press + that total, clamped to 0–145°. Reason: measured from the press, the change flips sign once the finger passes 180° from where it pressed, and the arm would jump from 145° to 0°.
    - There is a 20 screen px radius ignored circle at the pivot, so tiny wobbles do nothing. Drag does not work there, until a pointer moves out of that zone. I will tune that circle later. 
+     - **Changed in step 3 (2026-12-18), approved:** inside the circle the arm stands still, both when the press starts there and when the finger passes through it mid-drag. When the pointer leaves the circle, the drag starts afresh from the arm's current angle (new "finger angle + arm angle"), so there is no jump.
    - We will need to track if user has ever dragged anything, in order to show hints on how drag works. There must be one "has dragged once" signal for the whole atlas, remembered across sections.
    - Drag code should not be tied to the forearm only, so other joints can get their own drag zones later. We are not building other zones yet.
    - Every atlas page must stay one screen tall. The reason: the whole canvas blocks scrolling (`touch-action: none`), so a page taller than the screen could not be scrolled on a phone.

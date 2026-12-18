@@ -44,6 +44,12 @@ body {
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
+  cursor: grab;                 /* the whole canvas is the grab area */
+}
+
+/* Set by elbow.js while a drag is in progress */
+.atlas__figure.is-dragging {
+  cursor: grabbing;
 }
 
 /* ---------- Bones and hand (shapes built by elbow.js) ---------- */
