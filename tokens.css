@@ -47,6 +47,7 @@
   --space-3: 12px;
   --space-4: 16px;
   --space-6: 24px;
+  --space-20: 80px;
 
   /* Sizes */
   --size-3: 12px;
@@ -188,6 +189,7 @@
   --stroke-hint-hand-sticker: var(--border-6);
   --size-hint-hand-height: var(--size-25);
   --shadow-hint-hand: var(--shadow-md);
+  --space-hint-hand-away: var(--space-20);   /* how far right and down it slides in from */
 
   /* Hint: the touch disc under the fingertip, and the ring that pulses from it */
   --color-hint-touch: var(--yellow-400);
