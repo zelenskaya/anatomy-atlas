@@ -33,6 +33,17 @@ body {
   padding: var(--space-page-gutter);
 }
 
+/* ---------- Page title ---------- */
+
+.atlas__title {
+  flex: none;
+  margin: 0;
+  color: var(--color-title);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-title);
+  line-height: var(--line-height-title);
+}
+
 /* ---------- Drawing ---------- */
 
 .atlas__figure {
@@ -179,4 +190,243 @@ body {
 
 .atlas__popover p {
   margin: 0;
+}
+
+/* ---------- Drag hint: shared (shapes built by hint.js and the variant files) ---------- */
+
+/* Never in the way: pointer events go straight through to the drawing. */
+.hint-layer {
+  pointer-events: none;
+  transition: opacity var(--duration-hint-fade) ease;
+  animation: hint-fade-in var(--duration-hint-fade) ease;
+}
+
+/* Stepped aside while the user presses or drags (set by hint.js) */
+.hint-layer.is-away {
+  opacity: var(--opacity-hint-away);
+}
+
+@keyframes hint-fade-in {
+  from { opacity: var(--opacity-hint-away); }
+}
+
+/* An arc along the path the grab point travels, with arrowheads */
+.hint-arc {
+  fill: none;
+  stroke: var(--color-hint-ink);
+  stroke-width: var(--stroke-hint-arrow);
+  stroke-linecap: round;
+}
+
+.hint-arrowhead {
+  fill: var(--color-hint-ink);
+}
+
+/* Circles that pulse or breathe scale around their own centre */
+.hint-touch__ring,
+.hint-handle__ring,
+.hint-gesture__press {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* ---------- Variant A: demo ---------- */
+
+.hint-touch__dot {
+  r: var(--size-hint-touch-dot);
+  fill: var(--color-hint-ink);
+  fill-opacity: var(--opacity-hint-touch);
+}
+
+.hint-touch__ring {
+  r: var(--size-hint-touch-ring);
+  fill: none;
+  stroke: var(--color-hint-ink);
+  stroke-width: var(--stroke-hint-ring);
+}
+
+/* Number of pulses: set by hint-demo.js */
+.hint-touch.is-pulsing .hint-touch__ring {
+  animation: hint-pulse var(--duration-hint-pulse) ease-out;
+}
+
+@keyframes hint-pulse {
+  to {
+    transform: scale(var(--scale-hint-pulse));
+    opacity: var(--opacity-hint-away);
+  }
+}
+
+/* Reduced motion: a dashed copy of the forearm and the biceps at the bent angle */
+.hint-ghost path,
+.hint-ghost circle {
+  fill: none;
+  stroke: var(--color-hint-ghost);
+  stroke-width: var(--stroke-hint-ghost);
+  stroke-dasharray: var(--dash-hint);
+}
+
+/* ---------- Variant B: handle ---------- */
+
+.hint-arc--track {
+  stroke-dasharray: var(--dash-hint);
+}
+
+.hint-handle__ring {
+  r: var(--size-hint-handle-ring);
+  fill: var(--color-hint-surface);
+  fill-opacity: var(--opacity-hint-handle);
+  stroke: var(--color-hint-ink);
+  stroke-width: var(--stroke-hint-ring);
+}
+
+.hint-handle__dot {
+  r: var(--size-hint-handle-dot);
+  fill: var(--color-hint-ink);
+}
+
+/* Number of breaths: set by hint-handle.js */
+.hint-handle.is-breathing .hint-handle__ring {
+  animation: hint-breathe var(--duration-hint-pulse) ease-in-out;
+}
+
+@keyframes hint-breathe {
+  50% { transform: scale(var(--scale-hint-breathe)); }
+}
+
+/* ---------- Variant C: spotlight + gesture hand ---------- */
+
+.hint-scrim {
+  fill: var(--color-hint-scrim);
+  fill-opacity: var(--opacity-hint-scrim);
+}
+
+/* Inside the scrim's mask: white shows the scrim, black cuts the spotlight */
+.hint-mask-visible {
+  fill: var(--color-hint-mask-visible);
+}
+
+.hint-mask-hidden path,
+.hint-mask-hidden circle {
+  fill: var(--color-hint-mask-hidden);
+  stroke: var(--color-hint-mask-hidden);
+  stroke-width: var(--stroke-hint-spotlight);
+  stroke-linejoin: round;
+}
+
+.hint-gesture__press {
+  r: var(--size-hint-touch-ring);
+  fill: var(--color-hint-ink);
+  fill-opacity: var(--opacity-hint-touch);
+}
+
+.hint-gesture__hand {
+  fill: var(--color-hint-surface);
+  stroke: var(--color-hint-ink);
+  stroke-width: var(--stroke-hint-hand);
+  stroke-linejoin: round;
+}
+
+.hint-trail {
+  fill: none;
+  stroke: var(--color-hint-ink);
+  stroke-width: var(--stroke-hint-arrow);
+  stroke-linecap: round;
+  stroke-opacity: var(--opacity-hint-touch);
+}
+
+/* ---------- Variant D: hand demo ---------- */
+
+/* The illustrated hand, drawn twice: a thick white outline under it makes
+   the "sticker" edge, the shadow lifts it off the drawing. */
+.hint-hand {
+  filter: drop-shadow(var(--shadow-hint-hand));
+}
+
+.hint-hand__sticker {
+  fill: var(--color-hint-sticker);
+  stroke: var(--color-hint-sticker);
+  stroke-width: var(--stroke-hint-sticker);
+  stroke-linejoin: round;
+}
+
+.hint-hand__skin {
+  fill: var(--color-hint-hand-fill);
+  stroke: var(--color-hint-hand-outline);
+  stroke-width: var(--stroke-hint-hand-outline);
+  stroke-linejoin: round;
+}
+
+.hint-hand__crease {
+  fill: none;
+  stroke: var(--color-hint-hand-outline);
+  stroke-width: var(--stroke-hint-hand-crease);
+  stroke-linecap: round;
+}
+
+/* The yellow touch disc under the fingertip, and its pulsing ring */
+.hint-contact__disc {
+  r: var(--size-hint-touch-disc);
+  fill: var(--color-hint-touch);
+  stroke: var(--color-hint-touch-rim);
+  stroke-width: var(--stroke-hint-touch-rim);
+}
+
+.hint-contact__ring {
+  r: var(--size-hint-touch-disc);
+  fill: none;
+  stroke: var(--color-hint-touch);
+  stroke-width: var(--stroke-hint-touch-ring);
+  opacity: var(--opacity-hint-away);   /* only seen while it pulses */
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.hint-contact.is-pulsing .hint-contact__ring {
+  animation: hint-contact-pulse var(--duration-hint-pulse) ease-out;
+}
+
+@keyframes hint-contact-pulse {
+  from { opacity: var(--opacity-hint-contact-ring); }
+  to {
+    transform: scale(var(--scale-hint-pulse));
+    opacity: var(--opacity-hint-away);
+  }
+}
+
+/* ---------- Hint switcher (exploration only: remove with hint-switcher.js) ---------- */
+
+.hint-switcher {
+  position: fixed;
+  top: var(--space-page-gutter);
+  right: var(--space-page-gutter);
+  display: flex;
+  padding: var(--space-switcher-padding);
+  background: var(--color-switcher-bg);
+  border: var(--stroke-switcher-border) solid var(--color-switcher-border);
+  border-radius: var(--radius-switcher);
+  box-shadow: var(--shadow-switcher);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-switcher);
+}
+
+/* display: flex above would otherwise override the hidden attribute */
+.hint-switcher[hidden] {
+  display: none;
+}
+
+.hint-switcher__item {
+  padding: var(--space-switcher-padding) var(--space-switcher-item);
+  border: none;
+  border-radius: var(--radius-switcher);
+  background: none;
+  color: var(--color-switcher-text);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.hint-switcher__item[aria-current] {
+  background: var(--color-switcher-active-bg);
+  color: var(--color-switcher-active-text);
 }

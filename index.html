@@ -8,9 +8,18 @@
   <link rel="stylesheet" href="styles.css">
   <script src="anatomy.js" defer></script>
   <script src="elbow.js" defer></script>
+  <!-- Drag hint: hint.js decides when to show it; one file per variant.
+       hint-switcher.js (exploration only) picks the variant and starts it. -->
+  <script src="hint.js" defer></script>
+  <script src="hint-demo.js" defer></script>
+  <script src="hint-handle.js" defer></script>
+  <script src="hint-hand.js" defer></script>
+  <script src="hint-switcher.js" defer></script>
 </head>
 <body>
   <main class="atlas">
+    <h1 class="atlas__title">Elbow joint</h1>
+
     <!-- The arm drawing. The groups are here; elbow.js builds the shapes
          inside them, sets the viewBox to fit the arm, and sets aria-label
          from the structure names in anatomy.js.
@@ -56,5 +65,8 @@
       </p>
     </div>
   </main>
+
+  <!-- Exploration only: switch between hint variants. Filled by hint-switcher.js. -->
+  <nav id="hint-switcher" class="hint-switcher" aria-label="Hint variants (exploration)" hidden></nav>
 </body>
 </html>

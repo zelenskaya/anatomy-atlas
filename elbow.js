@@ -661,6 +661,13 @@ function makeDragZone({ element, pivot, getAngle, setAngle, minDeg, maxDeg }) {
 
 let elbowAngleDeg = REST_ANGLE_DEG;  // the elbow angle the drawing shows now
 
+// Sets the elbow angle and redraws the arm. Dragging uses it; so can a
+// drag hint that bends the arm by itself (hint-demo.js).
+function setElbowAngle(angleDeg) {
+  elbowAngleDeg = angleDeg;
+  poseArm(angleDeg);
+}
+
 // ELBOW_PIVOT in screen pixels, through the SVG's current scaling.
 function elbowPivotOnScreen() {
   const m = document.getElementById('elbow').getScreenCTM();
@@ -674,10 +681,7 @@ makeDragZone({
   element: document.getElementById('elbow'),
   pivot: elbowPivotOnScreen,
   getAngle: () => elbowAngleDeg,
-  setAngle: (angleDeg) => {
-    elbowAngleDeg = angleDeg;
-    poseArm(angleDeg);
-  },
+  setAngle: setElbowAngle,
   minDeg: MIN_ANGLE_DEG,
   maxDeg: MAX_ANGLE_DEG,
 });
