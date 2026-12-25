@@ -1,7 +1,7 @@
 /*
   styles.css: layout and component styling.
   Uses semantic tokens from tokens.css only (no raw design values).
-  Mobile-first: one full-height column, the drawing on top, the caption bar below.
+  Mobile-first: one full-height column: the title, the drawing, the caption bar.
 */
 
 *,
@@ -31,6 +31,17 @@ body {
   height: 100vh;   /* fallback for browsers without dvh */
   height: 100dvh;  /* follows the phone's visible height as browser bars show/hide */
   padding: var(--space-page-gutter);
+}
+
+/* ---------- Page title ---------- */
+
+.atlas__title {
+  flex: none;
+  margin: 0;
+  color: var(--color-title);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-title);
+  line-height: var(--line-height-title);
 }
 
 /* ---------- Drawing ---------- */
