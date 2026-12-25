@@ -139,6 +139,11 @@ const MUSCLES = [
   },
 ];
 
+/* ---------- The drawing ----------
+   The SVG in index.html that the whole arm is drawn in. */
+
+const elbowSvg = document.getElementById('elbow');
+
 /* ---------- Drawing helpers ---------- */
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -399,9 +404,9 @@ poseArm(REST_ANGLE_DEG);
    order, read from STRUCTURES in anatomy.js (the only place names are
    written). The hand has no data-structure, so it is added as a word. */
 
-const drawnNames = [...document.querySelectorAll('#elbow [data-structure]')]
+const drawnNames = [...elbowSvg.querySelectorAll('[data-structure]')]
   .map((group) => STRUCTURES[group.dataset.structure].name);
-document.getElementById('elbow').setAttribute(
+elbowSvg.setAttribute(
   'aria-label',
   `Side view of the right arm: ${drawnNames.join(', ')} and hand, with the elbow bent at rest`,
 );
@@ -447,12 +452,11 @@ function outlinePoints(shape) {
 // The box around everything drawn in the SVG, as it stands now, in the
 // SVG's own units (the units of the viewBox).
 function drawingBox() {
-  const svg = document.getElementById('elbow');
   const box = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
   // From screen pixels back to SVG units
-  const fromScreen = svg.getScreenCTM().inverse();
+  const fromScreen = elbowSvg.getScreenCTM().inverse();
 
-  for (const shape of svg.querySelectorAll('*')) {
+  for (const shape of elbowSvg.querySelectorAll('*')) {
     // Only things that paint: skip groups (their shapes are measured
     // one by one) and anything that isn't drawn.
     if (!(shape instanceof SVGGraphicsElement) || shape instanceof SVGGElement) continue;
@@ -513,7 +517,7 @@ function fitDrawingToCanvas() {
   const height = box.bottom - box.top;
   const viewWidth = width / ARM_MAX_CANVAS_FRACTION;
   const viewHeight = height / ARM_MAX_CANVAS_FRACTION;
-  document.getElementById('elbow').setAttribute('viewBox', [
+  elbowSvg.setAttribute('viewBox', [
     box.left - (viewWidth - width) / 2,
     box.top - (viewHeight - height) / 2,
     viewWidth,
@@ -676,7 +680,7 @@ function setElbowAngle(angleDeg) {
 
 // ELBOW_PIVOT in screen pixels, through the SVG's current scaling.
 function elbowPivotOnScreen() {
-  const m = document.getElementById('elbow').getScreenCTM();
+  const m = elbowSvg.getScreenCTM();
   return {
     x: m.a * ELBOW_PIVOT.x + m.c * ELBOW_PIVOT.y + m.e,
     y: m.b * ELBOW_PIVOT.x + m.d * ELBOW_PIVOT.y + m.f,
@@ -684,7 +688,7 @@ function elbowPivotOnScreen() {
 }
 
 makeDragZone({
-  element: document.getElementById('elbow'),
+  element: elbowSvg,
   pivot: elbowPivotOnScreen,
   getAngle: () => elbowAngleDeg,
   setAngle: setElbowAngle,
@@ -705,7 +709,7 @@ const HINT_TOUCH_POINT = {
 };
 
 startDragHint({
-  zone: document.getElementById('elbow'),
+  zone: elbowSvg,
   joint: {
     pivot: ELBOW_PIVOT,
     restDeg: REST_ANGLE_DEG,

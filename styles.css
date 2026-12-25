@@ -101,7 +101,7 @@ body {
   height: var(--size-caption-height);   /* fixed, so the layout never jumps */
   padding: 0 var(--space-caption-padding);
   background: var(--color-caption-bg);
-  border: var(--stroke-popover-border) solid var(--color-caption-border);
+  border: var(--stroke-caption-border) solid var(--color-caption-border);
   border-radius: var(--radius-popover);
 }
 
@@ -181,7 +181,7 @@ body {
   padding: var(--space-popover-padding);
   background: var(--color-popover-bg);
   color: var(--color-popover-text);
-  border: var(--stroke-popover-border) solid var(--color-popover-border);
+  border: none;   /* browsers give popovers a border by default */
   border-radius: var(--radius-popover);
   box-shadow: var(--shadow-popover);
   font-size: var(--font-size-popover);
@@ -217,11 +217,7 @@ body {
 }
 
 /* The illustrated hand. Its outline is drawn twice: a thick white line
-   underneath makes the "sticker" edge. The shadow lifts it off the drawing. */
-.hint-hand {
-  filter: drop-shadow(var(--shadow-hint-hand));
-}
-
+   underneath makes the "sticker" edge. */
 .hint-hand__sticker {
   fill: var(--color-hint-hand-sticker);
   stroke: var(--color-hint-hand-sticker);
