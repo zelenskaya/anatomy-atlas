@@ -142,13 +142,15 @@ const MUSCLES = [
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-// Adds one SVG shape (path, circle, …) with the given attributes to a group.
+// Adds one SVG shape (path, circle, …) with the given attributes to a group,
+// and returns the shape.
 function addShape(group, tag, attributes) {
   const shape = document.createElementNS(SVG_NS, tag);
   for (const [name, value] of Object.entries(attributes)) {
     shape.setAttribute(name, value);
   }
   group.append(shape);
+  return shape;
 }
 
 // The point `length` away from `start`. Angle 0° = straight down;
