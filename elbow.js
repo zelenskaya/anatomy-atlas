@@ -524,15 +524,18 @@ fitDrawingToCanvas();
 
 /* ---------- "Has dragged once" ----------
    One signal for the whole atlas: has the user ever dragged anything, on
-   any page? Later it decides whether to show hints on how dragging works.
+   any page? hint.js asks it whether to show the hint on how dragging works.
    It is kept in localStorage, so it is remembered across pages and visits.
    Storage can be blocked (e.g. some private browsing modes); then the
-   signal simply isn't remembered.
+   signal is remembered only until the page is reloaded or left.
    Lives here for now; moves to a shared file once there is a second page. */
 
 const HAS_DRAGGED_ONCE_KEY = 'atlas.hasDraggedOnce';
 
+let draggedSinceLoad = false;  // the same signal, for when storage is blocked
+
 function hasDraggedOnce() {
+  if (draggedSinceLoad) return true;
   try {
     return localStorage.getItem(HAS_DRAGGED_ONCE_KEY) === 'true';
   } catch {
@@ -541,10 +544,11 @@ function hasDraggedOnce() {
 }
 
 function rememberDraggedOnce() {
+  draggedSinceLoad = true;
   try {
     localStorage.setItem(HAS_DRAGGED_ONCE_KEY, 'true');
   } catch {
-    // storage blocked: nothing to remember it in
+    // storage blocked: draggedSinceLoad still remembers it for now
   }
 }
 
