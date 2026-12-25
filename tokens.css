@@ -38,6 +38,9 @@
   --blue-700: #0072b2;        /* dark   */
   --green-600: #009e73;
 
+  /* Accent for the drag hint: Okabe–Ito yellow, a hue no muscle uses */
+  --yellow-400: #f0e442;
+
   /* Spacing (4px scale) */
   --space-1: 4px;
   --space-2: 8px;
@@ -46,9 +49,11 @@
   --space-6: 24px;
 
   /* Sizes */
+  --size-3: 12px;
   --size-6: 24px;
   --size-11: 44px;
   --size-24: 96px;
+  --size-25: 100px;
   --size-80: 320px;
 
   /* Typography */
@@ -63,13 +68,25 @@
 
   /* Borders, radii, shadows */
   --border-1: 1px;
+  --border-1-5: 1.5px;
   --border-2: 2px;
+  --border-3: 3px;
+  --border-6: 6px;
   --radius-md: 8px;
   --radius-full: 9999px;
   --shadow-md: 0 4px 16px rgb(31 30 28 / 0.18);
 
   /* Fractions */
+  --fraction-0: 0;
+  --fraction-75: 0.75;
   --fraction-95: 0.95;
+
+  /* Scales (for transform: scale) */
+  --scale-175: 1.75;
+
+  /* Durations */
+  --duration-200: 200ms;
+  --duration-1600: 1600ms;
 
 
   /* ===================== Tier 2: semantic tokens ===================== */
@@ -149,4 +166,36 @@
   --radius-popover: var(--radius-md);
   --shadow-popover: var(--shadow-md);
   --stroke-popover-border: var(--border-1);
+
+  /* Drag hint: an illustrated hand that shows how to drag.
+     The hand and the touch disc are sized in screen px: hint-hand.js keeps
+     them the same size on screen, whatever the drawing's zoom. */
+
+  /* Hint: the whole layer */
+  --opacity-hint-away: var(--fraction-0);   /* stepped aside while the user drags */
+  --duration-hint-fade: var(--duration-200);
+
+  /* Hint: arrow along the path the touch point travels */
+  --color-hint-arrow: var(--gray-900);
+  --stroke-hint-arrow: var(--border-2);
+
+  /* Hint: the hand, with a white "sticker" edge */
+  --color-hint-hand-fill: var(--bone-300);
+  --color-hint-hand-outline: var(--gray-700);
+  --color-hint-hand-sticker: var(--white);
+  --stroke-hint-hand-outline: var(--border-2);
+  --stroke-hint-hand-crease: var(--border-1-5);
+  --stroke-hint-hand-sticker: var(--border-6);
+  --size-hint-hand-height: var(--size-25);
+  --shadow-hint-hand: var(--shadow-md);
+
+  /* Hint: the touch disc under the fingertip, and the ring that pulses from it */
+  --color-hint-touch: var(--yellow-400);
+  --color-hint-touch-rim: var(--gray-900);
+  --stroke-hint-touch-rim: var(--border-1);
+  --stroke-hint-touch-ring: var(--border-3);
+  --size-hint-touch-disc: var(--size-3);    /* radius */
+  --opacity-hint-touch-ring: var(--fraction-75);   /* as a pulse starts */
+  --scale-hint-pulse: var(--scale-175);
+  --duration-hint-pulse: var(--duration-1600);
 }
