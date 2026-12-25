@@ -191,3 +191,97 @@ body {
 .atlas__popover p {
   margin: 0;
 }
+
+/* ---------- Drag hint (shapes built by hint.js and hint-hand.js) ---------- */
+
+/* Never in the way: presses and drags go straight through to the drawing. */
+.hint-layer {
+  pointer-events: none;
+}
+
+/* Stepped aside while the user presses or drags (set by hint.js) */
+.hint-layer.is-away {
+  opacity: var(--opacity-hint-hidden);
+}
+
+/* The arrow along the path the touch point travels */
+.hint-arrow {
+  fill: none;
+  stroke: var(--color-hint-arrow);
+  stroke-width: var(--stroke-hint-arrow);
+  stroke-linecap: round;
+}
+
+.hint-arrow__head {
+  fill: var(--color-hint-arrow);
+}
+
+/* The illustrated hand. Its outline is drawn twice: a thick white line
+   underneath makes the "sticker" edge. The shadow lifts it off the drawing. */
+.hint-hand {
+  filter: drop-shadow(var(--shadow-hint-hand));
+}
+
+.hint-hand__sticker {
+  fill: var(--color-hint-hand-sticker);
+  stroke: var(--color-hint-hand-sticker);
+  stroke-width: var(--stroke-hint-hand-sticker);
+  stroke-linejoin: round;
+}
+
+.hint-hand__skin {
+  fill: var(--color-hint-hand-fill);
+  stroke: var(--color-hint-hand-outline);
+  stroke-width: var(--stroke-hint-hand-outline);
+  stroke-linejoin: round;
+}
+
+.hint-hand__crease {
+  fill: none;
+  stroke: var(--color-hint-hand-outline);
+  stroke-width: var(--stroke-hint-hand-crease);
+  stroke-linecap: round;
+}
+
+/* The yellow touch disc under the fingertip, and the ring that pulses from it */
+.hint-touch__disc {
+  r: var(--size-hint-touch-disc);
+  fill: var(--color-hint-touch);
+  stroke: var(--color-hint-touch-rim);
+  stroke-width: var(--stroke-hint-touch-rim);
+}
+
+.hint-touch__ring {
+  r: var(--size-hint-touch-disc);
+  fill: none;
+  stroke: var(--color-hint-touch);
+  stroke-width: var(--stroke-hint-touch-ring);
+  opacity: var(--opacity-hint-hidden);   /* only seen while it pulses */
+  transform-box: fill-box;             /* grows around its own centre */
+  transform-origin: center;
+}
+
+/* Fades and the pulse: only for users who have not asked for reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  .hint-layer {
+    transition: opacity var(--duration-hint-fade) ease;
+    animation: hint-fade-in var(--duration-hint-fade) ease;
+  }
+
+  /* is-pulsing is set by hint-hand.js while the hand holds the forearm */
+  .hint-touch.is-pulsing .hint-touch__ring {
+    animation: hint-pulse var(--duration-hint-pulse) ease-out;
+  }
+}
+
+@keyframes hint-fade-in {
+  from { opacity: var(--opacity-hint-hidden); }
+}
+
+@keyframes hint-pulse {
+  from { opacity: var(--opacity-hint-touch-ring); }
+  to {
+    transform: scale(var(--scale-hint-pulse));
+    opacity: var(--opacity-hint-hidden);
+  }
+}

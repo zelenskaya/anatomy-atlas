@@ -172,7 +172,7 @@
      them the same size on screen, whatever the drawing's zoom. */
 
   /* Hint: the whole layer */
-  --opacity-hint-away: var(--fraction-0);   /* stepped aside while the user drags */
+  --opacity-hint-hidden: var(--fraction-0);   /* the layer, or a part of it, while not shown */
   --duration-hint-fade: var(--duration-200);
 
   /* Hint: arrow along the path the touch point travels */
