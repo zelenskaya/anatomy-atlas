@@ -10,8 +10,14 @@ User drags pieces of body to see how muscles and joints work together. As users 
 - **Styling** Use two tiers for styling. Never use raw values for semantic tier, always values from primitive tier. One file, tokens.css, defines the primitives and the semantic tokens. All other CSS and JavaScript code should use semantic tokens, and never use raw values or primitive tokens.
     - Use primitive tier for raw values: `--red-600`
     - Use semantic tier for a role, pointing to a primitive: `--color-muscle-active`
-    - Exception: behavioural constants (thresholds, angle limits, timings) may be raw values, as named constants in JS, e.g. `DIRECTION_THRESHOLD_DEG = 3`. Also, SVG geometry can be raw values: points and lengths inside the viewBox. Visual values (colours, sizes, spacing, fonts) always use tokens.
+    - Exceptions:
+    1. Behavioural constants (thresholds, angle limits, timings) may be raw values, as named constants in JS, e.g. `DIRECTION_THRESHOLD_DEG = 3`. 
+    2. SVG geometry can be raw values: points and lengths inside the viewBox.
+    3. Proportions: if we need to describe how sizes of elements inside the viewBox relate to each other, we can use raw values. Example: an arrowhead is 4 times as big as its line is wide (markerWidth: 4).
+    Visual values (colours, sizes, spacing, fonts) always use tokens.
 - **Naming** For naming, use Terminologia Anatomica(TA). Each structure has its TA2 ID and its English TA name. Example: `{ ta2: 2464, name: 'biceps brachii' }`
+- **h1 Titles** Each page has an h1 title, and it names the main zone. Example: `Elbow joint`.
+- **Duplicated names in both `<h1>` and `<title>`** It is fine for the h1 and title elements to have same names.
 
 ## Stack limits
 Plain JS, because I need to understand it. No build step. If you need to install an npm package, ask first.
