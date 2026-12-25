@@ -7,6 +7,9 @@
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="styles.css">
   <script src="anatomy.js" defer></script>
+  <!-- The drag hint. Loaded before elbow.js, which starts it. -->
+  <script src="hint-hand.js" defer></script>
+  <script src="hint.js" defer></script>
   <script src="elbow.js" defer></script>
 </head>
 <body>
@@ -16,12 +19,15 @@
     <!-- The arm drawing. The groups are here; elbow.js builds the shapes
          inside them, sets the viewBox to fit the arm, and sets aria-label
          from the structure names in anatomy.js.
-         data-structure is the code name in anatomy.js. -->
+         data-structure is the code name in anatomy.js.
+         aria-describedby: screen readers read the caption with the drawing,
+         so it also tells their users that the forearm can be dragged. -->
     <svg
       id="elbow"
       class="atlas__figure"
       preserveAspectRatio="xMidYMid meet"
       role="img"
+      aria-describedby="caption"
     >
       <g class="bone" data-structure="humerus"></g>
       <g id="forearm">

@@ -2,9 +2,9 @@
   elbow.js: drag, geometry, highlight and caption logic for the elbow page.
 
   For now: the behavioural constants, the arm geometry, drawing the bones,
-  the hand and the biceps brachii, dragging the forearm, and hiding the (i)
-  icon in browsers without popover support. The other muscles and captions
-  come in later steps.
+  the hand and the biceps brachii, dragging the forearm, the drag hint, and
+  hiding the (i) icon in browsers without popover support. The other muscles
+  and captions come in later steps.
 */
 
 'use strict';
@@ -16,6 +16,7 @@
 const MIN_ANGLE_DEG = 0;            // fully straight elbow
 const MAX_ANGLE_DEG = 145;          // fully bent elbow
 const REST_ANGLE_DEG = 70;          // starting position: the elbow's resting position
+const HINT_SHOW_ANGLE_DEG = 120;    // how far the drag hint bends the elbow
 const DIRECTION_THRESHOLD_DEG = 3;  // dead zone before bending/straightening can flip
 const TAP_MOVE_THRESHOLD_PX = 5;    // pointer moved less than this = a tap, not a drag
 const DRAG_DEAD_RADIUS_PX = 20;     // around a drag pivot: the pointer does nothing inside this circle
@@ -667,6 +668,12 @@ function makeDragZone({ element, pivot, getAngle, setAngle, minDeg, maxDeg }) {
 
 let elbowAngleDeg = REST_ANGLE_DEG;  // the elbow angle the drawing shows now
 
+// Bends the elbow to `angleDeg` and redraws the arm.
+function setElbowAngle(angleDeg) {
+  elbowAngleDeg = angleDeg;
+  poseArm(angleDeg);
+}
+
 // ELBOW_PIVOT in screen pixels, through the SVG's current scaling.
 function elbowPivotOnScreen() {
   const m = document.getElementById('elbow').getScreenCTM();
@@ -680,12 +687,33 @@ makeDragZone({
   element: document.getElementById('elbow'),
   pivot: elbowPivotOnScreen,
   getAngle: () => elbowAngleDeg,
-  setAngle: (angleDeg) => {
-    elbowAngleDeg = angleDeg;
-    poseArm(angleDeg);
-  },
+  setAngle: setElbowAngle,
   minDeg: MIN_ANGLE_DEG,
   maxDeg: MAX_ANGLE_DEG,
+});
+
+/* ---------- Drag hint ----------
+   Shows new users that they can drag the forearm. hint.js decides whether
+   they still need it; here the elbow is described for it. */
+
+// Where the hint's fingertip touches the forearm, with the elbow straight:
+// near the wrist, this fraction of the way from the elbow to the wrist.
+const HINT_TOUCH_FRACTION = 0.85;
+const HINT_TOUCH_POINT = {
+  x: ELBOW_PIVOT.x,
+  y: ELBOW_PIVOT.y + FOREARM_LENGTH * HINT_TOUCH_FRACTION,
+};
+
+startDragHint({
+  zone: document.getElementById('elbow'),
+  joint: {
+    pivot: ELBOW_PIVOT,
+    restDeg: REST_ANGLE_DEG,
+    showDeg: HINT_SHOW_ANGLE_DEG,
+    getAngle: () => elbowAngleDeg,
+    setAngle: setElbowAngle,
+    touchPointAt: (angleDeg) => turnAroundElbow(HINT_TOUCH_POINT, angleDeg),
+  },
 });
 
 /* ---------- (i) icon: hide it where popover isn't supported ----------
