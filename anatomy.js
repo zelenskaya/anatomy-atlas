@@ -111,5 +111,8 @@ const ATTACHMENTS = {
     // Measured from the elbow centre.
     // P9, radial tuberosity; it turns with the forearm
     insertion: { front: 0.0259, down: 0.1666 },
+    // Tendon length, also as a fraction of the humerus length:
+    // tendon_slack_length 0.2723 m ÷ the model's humerus length (E16)
+    tendonLength: 0.9377,
   },
 };

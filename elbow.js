@@ -23,6 +23,7 @@ const DRAG_DEAD_RADIUS_PX = 20;     // around a drag pivot: the pointer does not
 const FIT_STEP_DEG = 1;             // angle step when checking the arm's reach for the fit
 const FIT_SAMPLE_SPACING = 0.5;     // SVG units between outline points checked for the fit
 const MUSCLE_SAMPLE_SPACING = 1;    // SVG units between the points that build a muscle's outline
+const BELLY_MEASURED_ANGLE_DEG = 0; // elbow angle at which the belly widths were measured (E13)
 
 /* ---------- Arm geometry ----------
    Points and lengths in SVG units. The shoulder is the origin (0, 0); the
@@ -123,6 +124,9 @@ function attachmentPoint(joint, fraction) {
 //   origin. They never move.
 // - insertion: on the forearm, given with the elbow straight (0°); it
 //   turns with the forearm.
+// - tendonLength: the part of the muscle's length that is tendon, not belly.
+// - measuredBellyWidth: the belly's width at BELLY_MEASURED_ANGLE_DEG. At
+//   other angles the width is worked out from it (see bellyWidthAt()).
 // `structure` is the code name from STRUCTURES in anatomy.js (the only
 // place TA2 IDs and names are written); it matches data-structure in the SVG.
 // Floor A: only the biceps brachii, and only its long head.
@@ -135,7 +139,8 @@ const MUSCLES = [
       ...ATTACHMENTS.bicepsLongHead.via,
     ].map((point) => attachmentPoint(HUMERUS_TOP, point)),
     insertion: attachmentPoint(ELBOW_PIVOT, ATTACHMENTS.bicepsLongHead.insertion),
-    bellyWidth: mm(ESTIMATED_MM.bicepsBellyWidth),  // E13
+    tendonLength: ATTACHMENTS.bicepsLongHead.tendonLength * HUMERUS_LENGTH,
+    measuredBellyWidth: mm(ESTIMATED_MM.bicepsBellyWidth),  // E13
   },
 ];
 
@@ -310,7 +315,38 @@ function drawHand(group) {
 /* ---------- Muscles ----------
    A muscle is one shape along a line through its points: widest
    (bellyWidth) halfway along, narrowing to a point at both ends (E15).
-   It is redrawn for each elbow angle, because its insertion moves. */
+   It is redrawn for each elbow angle, because its insertion moves.
+
+   bellyWidth changes with the angle. The belly is treated as a cylinder
+   whose volume stays the same, so when it gets shorter it gets wider (E16):
+     belly length = drawn length - tendon length
+     belly width = measured width × √(measured length ÷ belly length)
+   where "measured" means at BELLY_MEASURED_ANGLE_DEG. */
+
+// The points a muscle's line runs through, with the elbow bent by `angleDeg`.
+// The straight line from P2 to P3 stands in for Arm26's wrap over the
+// humeral head (E14).
+function musclePoints(muscle, angleDeg) {
+  return [...muscle.fixedPoints, turnAroundElbow(muscle.insertion, angleDeg)];
+}
+
+// The length of a muscle's belly, without its tendon, with the elbow bent
+// by `angleDeg`.
+function bellyLengthAt(muscle, angleDeg) {
+  const points = musclePoints(muscle, angleDeg);
+  let drawnLength = 0;
+  for (let i = 1; i < points.length; i++) {
+    drawnLength += Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y);
+  }
+  return drawnLength - muscle.tendonLength;
+}
+
+// The width of a muscle's belly with the elbow bent by `angleDeg`.
+function bellyWidthAt(muscle, angleDeg) {
+  const measuredLength = bellyLengthAt(muscle, BELLY_MEASURED_ANGLE_DEG);
+  return muscle.measuredBellyWidth
+    * Math.sqrt(measuredLength / bellyLengthAt(muscle, angleDeg));
+}
 
 // Points along the line through `points`: every one of `points` itself,
 // and between them a point every `spacing` SVG units. Each one also gets
@@ -370,10 +406,9 @@ function musclePath(points, bellyWidth) {
 function drawMuscle(muscle, angleDeg) {
   const group = structureGroup(muscle.structure);
   group.replaceChildren();
-  // The straight line from P2 to P3 stands in for Arm26's wrap over the
-  // humeral head (E14).
-  const points = [...muscle.fixedPoints, turnAroundElbow(muscle.insertion, angleDeg)];
-  addShape(group, 'path', { d: musclePath(points, muscle.bellyWidth) });
+  addShape(group, 'path', {
+    d: musclePath(musclePoints(muscle, angleDeg), bellyWidthAt(muscle, angleDeg)),
+  });
 }
 
 /* ---------- Pose the arm ---------- */
