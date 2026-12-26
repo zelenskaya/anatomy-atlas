@@ -437,13 +437,15 @@ poseArm(REST_ANGLE_DEG);
 /* ---------- Label the drawing for screen readers ----------
    The SVG's aria-label names every structure drawn in it, in drawing
    order, read from STRUCTURES in anatomy.js (the only place names are
-   written). The hand has no data-structure, so it is added as a word. */
+   written). The hand has no data-structure, so it is added as a word.
+   It says only what the drawing shows, never its state (such as the elbow
+   angle): what changes during a drag belongs in the caption. */
 
 const drawnNames = [...elbowSvg.querySelectorAll('[data-structure]')]
   .map((group) => STRUCTURES[group.dataset.structure].name);
 elbowSvg.setAttribute(
   'aria-label',
-  `Side view of the right arm: ${drawnNames.join(', ')} and hand, with the elbow bent at rest`,
+  `Side view of the right arm: ${drawnNames.join(', ')} and hand`,
 );
 
 /* ---------- Fit the drawing to the canvas ----------
