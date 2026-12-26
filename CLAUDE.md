@@ -6,7 +6,7 @@ User drags pieces of body to see how muscles and joints work together. As users 
 
 ## How this is implemented
 - **Technology** This is done via SVG animated with code. 
-- **Data** Never write names, IDs or any other data twice. For each ID or any other variable there must be a single source of truth. Example: TA2 IDs and names live only in `STRUCTURES` in anatomy.js; other files read them from there.
+- **Data** Never write names, IDs or any other data twice. For each ID or any other variable there must be a single source of truth. Example: TA2 IDs and names live only in `STRUCTURES` in anatomy.js; other files read them from there. A comment may restate a formula to explain it.
 - **Styling** Use two tiers for styling. Never use raw values for semantic tier, always values from primitive tier. One file, tokens.css, defines the primitives and the semantic tokens. All other CSS and JavaScript code should use semantic tokens, and never use raw values or primitive tokens.
     - Use primitive tier for raw values: `--red-600`
     - Use semantic tier for a role, pointing to a primitive: `--color-muscle-active`
@@ -18,6 +18,12 @@ User drags pieces of body to see how muscles and joints work together. As users 
 - **Naming** For naming, use Terminologia Anatomica(TA). Each structure has its TA2 ID and its English TA name. Example: `{ ta2: 2464, name: 'biceps brachii' }`
 - **h1 Titles** Each page has an h1 title, and it names the main zone. Example: `Elbow joint`.
 - **Duplicated names in both `<h1>` and `<title>`** It is fine for the h1 and title elements to have same names.
+- **Resources on anatomy** Source links live in two files:
+    1. anatomy.js: Arm26 and ANSUR II, next to the data they feed.
+    2. estimates.md: Murayama 2020 and the other papers, one per estimate.
+    Look for sources there, never search the disk; a new source gets its link in one of these files.
+
+
 
 ## Stack limits
 Plain JS, because I need to understand it. No build step. If you need to install an npm package, ask first.
