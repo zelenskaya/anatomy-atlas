@@ -13,15 +13,18 @@ The repo has only `CLAUDE.md` and `scope-elbow.md`. No code exists yet. We are b
 - `anatomy.js`: structure data. TA2 ID plus English TA name for each structure.
 - `elbow.js`: drag, geometry, highlight and caption logic. Colours come from CSS classes only, never raw values in JS.
 
-## Floor A (ship first, decided 2026-12-15)
+## Floor A (ship first, decided 2026-12-15, revised 2026-12-27)
 Run only these steps; everything else in this plan waits.
 - Before 2.3: fix the `anatomy.js` header comment (says `data-ta2`) and the derived values in `HAND` (Data rule).
 - 2.3 Bones + hand → screenshot checkpoint (360×640, 390×844).
-- 2.4–2.5 Four muscles: biceps brachii, brachialis, brachioradialis, triceps brachii.
+- 2.4–2.5 Biceps brachii (done 12-17).
+- Agents: anatomy researcher + verifier, tested on the biceps (known answers + one planted wrong number).
+- 2.4–2.5 for brachialis, brachioradialis, triceps brachii: path, tendon, belly width, each fact found by the researcher and checked by the verifier.
 - 3 Drag: see step 3.
-- 4 Biceps follows the angle; thickness change optional.
-- 5 Bending: the flexors (brachialis, biceps brachii, brachioradialis) are highlighted, primary vs secondary as the sourced fact says; caption names them and explains bending. Straightening: triceps brachii highlighted, caption names it and explains straightening
+- 4 Every muscle follows the angle (path + belly width).
+- 5 Bending + straightening: see scope-elbow.md "Floor A: Done when"; dead zone kept.
 - Step 7 is already done (aria-live on the caption).
+- Visual pass (≤2 sessions).
 - Instead of step 8: check scope-elbow.md "Floor A: Done when", then deploy + README.
 
 
