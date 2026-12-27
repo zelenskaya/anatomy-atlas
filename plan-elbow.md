@@ -17,13 +17,13 @@ The repo has only `CLAUDE.md` and `scope-elbow.md`. No code exists yet. We are b
 Run only these steps; everything else in this plan waits.
 - Before 2.3: fix the `anatomy.js` header comment (says `data-ta2`) and the derived values in `HAND` (Data rule).
 - 2.3 Bones + hand → screenshot checkpoint (360×640, 390×844).
-- 2.4–2.5 Biceps brachii only.
+- 2.4–2.5 Four muscles: biceps brachii, brachialis, brachioradialis, triceps brachii.
 - 3 Drag: see step 3.
 - 4 Biceps follows the angle; thickness change optional.
-- 5 Bending only: biceps highlight + bending caption; dead zone kept. Straightening: no highlight, starting caption shown.
+- 5 Bending: the flexors (brachialis, biceps brachii, brachioradialis) are highlighted, primary vs secondary as the sourced fact says; caption names them and explains bending. Straightening: triceps brachii highlighted, caption names it and explains straightening
 - Step 7 is already done (aria-live on the caption).
 - Instead of step 8: check scope-elbow.md "Floor A: Done when", then deploy + README.
-Out: brachialis, brachioradialis, triceps, extension highlight, step 6 tap-for-names, full Done when, art polish, mobile beyond "not broken".
+
 
 ## Steps
 
