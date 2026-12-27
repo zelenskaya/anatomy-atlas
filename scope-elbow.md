@@ -20,18 +20,21 @@ Interactive elements: only those we have agreed on in the plan or in discussion,
 - the (i) icon that opens the gravity note
 
 ## Floor A: Done when
-Ship first; the atlas pauses after this.
-- Bones (humerus, ulna, radius) and the hand are drawn; biceps brachii is the only muscle
-- Dragging the forearm changes the elbow angle; the biceps follows the angle
+Ship first; then Plan step 2b (scaling phase). The researcher and verifier agents are built inside floor A, before the new muscles.
+- Bones (humerus, ulna, radius) and the hand are drawn; muscles: biceps brachii, brachialis, brachioradialis, triceps brachii
+- Dragging the forearm changes the elbow angle; each muscle's path and belly width follow the angle
 - The page does not scroll while dragging
 - The angle stops at 0 degrees and 145 degrees
 - On load: resting position (70 degrees), no highlight, starting caption shown
-- Bending: biceps is highlighted, caption names it and explains bending
+- Bending: the flexors (brachialis, biceps brachii, brachioradialis) are highlighted, primary vs secondary as the sourced fact says; caption names them and explains bending
+- Straightening: triceps brachii highlighted, caption names it and explains straightening
 - A trembling finger held at one angle does not make the highlight flicker
 - The caption is announced by screen readers (aria-live="polite")
 - (i) popover works; hidden without popover support
 - Mobile: not broken at 360px
+- Every new muscle number has a source checked by the verifier agent (logged in estimates.md)
 - Live at a public URL, with a 5-line README: what, why, how I directed Claude Code (CLAUDE.md, plan mode, what I rejected in review)
+
 
 ## Full v1: Done when
 - Dragging the forearm changes the elbow angle
