@@ -22,7 +22,7 @@ User drags pieces of body to see how muscles and joints work together. As users 
     1. anatomy.js: Arm26 and ANSUR II, next to the data they feed.
     2. estimates.md: Murayama 2020 and the other papers, one per estimate.
     Look for sources there, never search the disk; a new source gets its link in one of these files.
-- **Population** If possible, we use anatomy proportions from population that participated in the second Anthropometric Survey of US Army Personnel (ANSUR II): US Army soldiers measured in 2010-12. That study does not show anything inside the body: muscles, tendons and more. For these, we use Arm26 (a free example model that ships with OpenSim, an open-source program from Stanford for simulating how mucles move bones) and the papers in `estimates.md`. We prefer the reference population. If we cannot find required informaion there, we use the closest group: adult men, similar age.
+- **Population** If possible, we use anatomy proportions from population that participated in the second Anthropometric Survey of US Army Personnel (ANSUR II): US Army soldiers measured in 2010-12. That study does not show anything inside the body: muscles, tendons and more. For these, we use Arm26 (a free example model that ships with OpenSim, an open-source program from Stanford for simulating how muscles move bones) and the papers in `estimates.md`. We prefer the reference population: ANSUR II men. If it doesn't have the data, use the closest group: adult men, similar age. Always name the sample a number comes from (who, how many, where). Scale lengths to ANSUR II where possible.
 
 
 ## Stack limits
