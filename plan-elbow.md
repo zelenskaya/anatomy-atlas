@@ -7,7 +7,7 @@ The repo has only `CLAUDE.md` and `scope-elbow.md`. No code exists yet. We are b
 **Conventions** We use anatomy (clinical) convention to measure and describe the elbow angle: straight arm = 0°. Bending increases the number up to about 145–150° at full flexion.
 
 ## Files (all new, at the repo root)
-- `index.html`: the page with the inline SVG, a caption element, and a small (i) info icon that opens a popover with the gravity note. No header, no footer, and no other buttons.
+- `index.html`: the page with the inline SVG, a caption element, and a small (i) info icon that opens a popover with the gravity note.
 - `tokens.css`: the only file that holds raw values. Primitives (`--red-600`, `--bone-100`, `--space-4`, …) and semantic tokens (`--color-biceps-active`, `--color-bone`, `--color-caption-text`, …).
 - `styles.css`: layout and SVG styling, using semantic tokens only.
 - `anatomy.js`: structure data. TA2 ID plus English TA name for each structure.
@@ -40,7 +40,7 @@ Out: brachialis, brachioradialis, triceps, extension highlight, step 6 tap-for-n
    - **Starting state: resting position.**
     The page opens with the elbow at `REST_ANGLE_DEG = 70` flexion. That is the elbow's resting (loose-packed) position, where the joint is most relaxed ([Physiopedia: Functional Anatomy of the Elbow](https://physio-pedia.com/Functional_Anatomy_of_the_Elbow), [BYU-I Kinesiology, ch. 8](https://books.byui.edu/the_introduction_and_application_of_kinesiology_biomechanics_and_assessment/chapter_8)).
      - No muscle is highlighted.
-     - Starting caption (draft): *"Elbow at rest, bent about 70°. Drag the forearm to bend or straighten it."*
+     - Starting caption (draft): *"Elbow at rest. Drag the forearm to bend or straighten it."*
    - **Rules for the smaller steps:**
      - `rules-reviewer` runs after each smaller step, before reporting.
      - **Linking shapes to structures (applies to 2.3 and 2.4):** all the shapes of one structure sit in one `<g>` with a `data-structure` attribute, e.g. `<g class="muscle" data-structure="bicepsBrachii">` holding the biceps shape. The code finds a structure (highlight, step 5) and names a tapped shape (step 6) through the `data-structure` of its `<g>`. The hand's `<g>` has no `data-structure`, because it has no name.
