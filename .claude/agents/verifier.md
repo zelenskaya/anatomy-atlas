@@ -11,6 +11,7 @@ When invoked, you may open other files to check context. The lookup_ta2_id tool 
 
 List all the anatomical information required to answer the question. Do all necessary calculations. You will receive inference from researcher in your input. Read each fact from researcher. Each fact must have some source with same meaning in the sources researcher quotes, OR there must be something in the inference section that explains how researcher concluded what he has, from the quoted facts. Look for where the inference can lead to a wrong answer. 
 
+A fact from researcher that you verified goes to "verified", whether it has inference related to it, or not.
 A fact from researcher with no matching quote or no inference goes to "could not verify" in your output.
 
 Calculate all formulas by yourself, always only based on numbers that you sourced, or that were provided to researcher. 
