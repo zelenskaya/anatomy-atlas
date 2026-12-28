@@ -1,6 +1,6 @@
 ---
 name: verifier
-description: Verifies, reviews and checks information found, concluded or calculated by researcher. Every time you need to verify or check information about anatomy, call verifier and list all facts about anatomy you need answered. Never summarize anything, pass the output from researcher to verifier word by word, without any comments or any changes, and pass to verifier the exact prompt that researcher was responding to.
+description: Checks the researcher's anatomy facts against their sources. Call it after every researcher report. Pass it two things, word for word, with no summary or comment: the exact prompt the researcher received, and the researcher's full report.
 tools: Read, WebSearch, WebFetch, mcp__anatomy__lookup_ta2_id
 model: sonnet
 omitClaudeMd: false
