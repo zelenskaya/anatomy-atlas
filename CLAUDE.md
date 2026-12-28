@@ -39,3 +39,12 @@ To run the app, use `python3 -m http.server 8000`. Then open http://localhost:80
 - Do not touch code unrelated to the step.
 - Flag doubts and your decisions: name anything you guessed; or are unsure about; or where you made a decision yourself.
 - Git: I create and switch branches myself. Commit only when I ask, on the current branch. Never create branches, merge, or push.
+
+## Main session only:
+- Every time you are building or redrawing shapes of anatomy structure, you should run the researcher agent.
+- Never invent any measurements. Always get measurements from the researcher.
+- Every time you receive a report from a researcher, call verifier.
+- After the verifier reports:
+    1. If a verifier found at least one item that researcher got wrong, pass the report from verifier back to researcher. There can be up to 5 loops like that. If after five such loops verifier still cannot confirm at least one fact from the researcher, stop or proceed to other items, and report the structures that failed validation.
+    2. If a verifier cannot verify at least one item from the researcher's report, pause and report. Wait for my decision before moving forward with the structures use unverified data.
+    3. If verifier could verify everything in the researcher's report, proceed with building the structures that use verified data.
