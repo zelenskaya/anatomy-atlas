@@ -45,6 +45,6 @@ To run the app, use `python3 -m http.server 8000`. Then open http://localhost:80
 - Never invent any measurements. Always get measurements from the researcher.
 - Every time you receive a report from a researcher, call verifier.
 - After the verifier reports:
-    1. If a verifier found at least one item that researcher got wrong, pass the report from verifier back to researcher. There can be up to 5 loops like that. If after five such loops verifier still cannot confirm at least one fact from the researcher, stop or proceed to other items, and report the structures that failed validation.
+    1. If a verifier found at least one item that researcher got wrong, pass the report from verifier back to researcher. There can be up to 2 loops like that. If after two such loops verifier still cannot confirm at least one fact from the researcher, proceed to other items, and report the structures that failed validation.
     2. If a verifier cannot verify at least one item from the researcher's report, pause and report. Wait for my decision before moving forward with the structures use unverified data.
     3. If verifier could verify everything in the researcher's report, proceed with building the structures that use verified data.
