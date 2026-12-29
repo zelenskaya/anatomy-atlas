@@ -41,8 +41,9 @@ To run the app, use `python3 -m http.server 8000`. Then open http://localhost:80
 - Git: I create and switch branches myself. Commit only when I ask, on the current branch. Never create branches, merge, or push.
 
 ## Main session only:
-- Every time you are building or redrawing shapes of anatomy structure, you should run the researcher agent.
+- Every time you are building or redrawing shapes of anatomy structure, you should run the researcher agent. Do not pass to researcher any estimates you concluded or found elsewhere.
 - Never invent any measurements. Always get measurements from the researcher.
+- Never do your own research.
 - Every time you receive a report from a researcher, call verifier.
 - After the verifier reports:
     1. If a verifier found at least one item that researcher got wrong, pass the report from verifier back to researcher. 
