@@ -46,7 +46,7 @@ To run the app, use `python3 -m http.server 8000`. Then open http://localhost:80
 - Every time you receive a report from a researcher, call verifier.
 - After the verifier reports:
     1. If a verifier found at least one item that researcher got wrong, pass the report from verifier back to researcher. 
-        - If a verifier's run still finds the same item (same item means here the structure plus the property that describes this structure) from researcher wrong, pause and report. This includes a case when a verifier found the same wrong item PLUS a new one. Wait for my decision before moving forward with the structures that use data that researcher claimed wrong.
+        - If a verifier's run still finds the same item (same item means here the structure plus the property that describes this structure) from researcher wrong, pause and report. This includes a case when a verifier found the same wrong item PLUS a new one. Wait for my decision before moving forward with the structures that use data that verifier claimed wrong.
         - If a run of verifier shows a different item that researcher got wrong, but all items, that previously were claimed wrong by verifier, got fixed, pass the report from verifier back to researcher.
         - If researcher fixed all items that verifier claimed as wrong, but there is still at least one item, that verifier cannot verify, go to 2: "If a verifier cannot verify at least one item".
         - There can be up to 5 loops, provided that verifier does not state same item from researcher as wrong, twice. If loop 5 is reached and there is at least one item remaining, that verifier claims wrong, pause and report. Wait for my decision before moving forward with the structures that use unverified data.
