@@ -23,6 +23,7 @@ User drags pieces of body to see how muscles and joints work together. As users 
     2. estimates.md: Murayama 2020 and the other papers, one per estimate.
     Look for sources there, never search the disk; a new source gets its link in one of these files.
 - **Population** If possible, we use anatomy proportions from population that participated in the second Anthropometric Survey of US Army Personnel (ANSUR II): US Army soldiers measured in 2010-12. That study does not show anything inside the body: muscles, tendons and more. For these, we use Arm26 (a free example model that ships with OpenSim, an open-source program from Stanford for simulating how muscles move bones) and the papers in `estimates.md`. When two sources answer the same question about anything inside the body differently, Arm26 wins over the papers. We prefer the reference population: ANSUR II men. If it doesn't have the data, use the closest group: adult men, similar age. Always name the sample a number comes from (who, how many, where). Scale lengths to ANSUR II where possible.
+-  **Unclear results of research** If a researcher found several possible results for a measurement, and there is no evidence which of these to select, researcher reports every result with its source, and computes the middle value. The verifier checks what can be checked: are the lowest and highest values quoted correctly, do they pass the population rule, is the middle computed right. The chosen value is logged in `estimates.md` as an estimate, with the full range and an E-number.
 
 
 ## Stack limits
@@ -54,3 +55,4 @@ To run the app, use `python3 -m http.server 8000`. Then open http://localhost:80
         - If loop 5 is reached and there is at least one item remaining, that verifier cannot verify, go to 2: "If a verifier cannot verify at least one item".
     2. If a verifier cannot verify at least one item from the researcher's report: check if that unverified item has an item, related to it, in estimates.md. If estimates.md already logs it, treat it as an accepted estimate and name its E-number in your report (An E-number is an entry in `estimates.md`, numbered E1 to E17 and beyond. Each entry logs a number that isn't a plain fact from a source). If there are no matching assumptions in estimates.md, pause and report. Wait for my decision before moving forward with the structures that use unverified data.
     3. If verifier could verify everything in the researcher's report, proceed with building the structures that use verified data.
+   
