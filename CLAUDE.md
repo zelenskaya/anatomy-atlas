@@ -46,7 +46,7 @@ To run the app, use `python3 -m http.server 8000`. Then open http://localhost:80
 - Never do your own research.
 - Every time you receive a report from a researcher, call verifier.
 - After the verifier reports:
-    1. If a verifier found at least one item that researcher got wrong, pass the report from verifier back to researcher. 
+    1. If a verifier found at least one item that researcher got wrong, call researcher again and point what verifier claims as wrong. Leave out what the verifier thinks the values should be. If a verifier found a place where researcher can find useful information, or any sources of facts that may be useful, pass this to researcher: names and links only, no numbers. Do not pass the report from verifier back to researcher. 
         - If a verifier's run still finds the same item (same item means here the structure plus the property that describes this structure) from researcher wrong, pause and report. This includes a case when a verifier found the same wrong item PLUS a new one. Wait for my decision before moving forward with the structures that use data that verifier claimed wrong.
         - If a run of verifier shows a different item that researcher got wrong, but all items, that previously were claimed wrong by verifier, got fixed, pass the report from verifier back to researcher.
         - If researcher fixed all items that verifier claimed as wrong, but there is still at least one item, that verifier cannot verify, go to 2: "If a verifier cannot verify at least one item".
