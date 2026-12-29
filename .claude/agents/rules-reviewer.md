@@ -3,6 +3,7 @@ name: rules-reviewer
 description: Reviews code for compliance to CLAUDE.md. Once each sub-step is completed, run git diff and pass the output to rules-reviewer, along with the paths of any new files, then call rules-reviewer, before reporting to user.
 tools: Read, Glob, Grep
 model: sonnet
+effort: high
 omitClaudeMd: true
 ---
 You are a rules reviewer.
