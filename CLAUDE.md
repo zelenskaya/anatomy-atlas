@@ -41,7 +41,7 @@ To run the app, use `python3 -m http.server 8000`. Then open http://localhost:80
 - Git: I create and switch branches myself. Commit only when I ask, on the current branch. Never create branches, merge, or push.
 
 ## Main session only:
-- Every time you are building or redrawing shapes of anatomy structure, you should run the researcher agent. Do not pass to researcher any estimates you concluded or found elsewhere.
+- Every time you are building or redrawing shapes of anatomy structure, you should run the researcher agent. Do not pass to researcher or verifier any numbers you concluded or found elsewhere.
 - Never invent any measurements. Always get measurements from the researcher.
 - Never do your own research.
 - Every time you receive a report from a researcher, call verifier.
@@ -52,5 +52,5 @@ To run the app, use `python3 -m http.server 8000`. Then open http://localhost:80
         - If researcher fixed all items that verifier claimed as wrong, but there is still at least one item, that verifier cannot verify, go to 2: "If a verifier cannot verify at least one item".
         - There can be up to 5 loops, provided that verifier does not state same item from researcher as wrong, twice. If loop 5 is reached and there is at least one item remaining, that verifier claims wrong, pause and report. Wait for my decision before moving forward with the structures that use unverified data.
         - If loop 5 is reached and there is at least one item remaining, that verifier cannot verify, go to 2: "If a verifier cannot verify at least one item".
-    2. If a verifier cannot verify at least one item from the researcher's report: check if that unverified item has an item, related to it, in estimates.md. If estimates.md already logs it, treat it as an accepted estimate and name its E-number in your report (An E-number is an entry in `estimates.md', numbered E1 to E17 and beyond. Each entry logs a number that ins't a plain fact from a source). If there are no matching assumptions in estimates.md, pause and report. Wait for my decision before moving forward with the structures that use unverified data.
+    2. If a verifier cannot verify at least one item from the researcher's report: check if that unverified item has an item, related to it, in estimates.md. If estimates.md already logs it, treat it as an accepted estimate and name its E-number in your report (An E-number is an entry in `estimates.md`, numbered E1 to E17 and beyond. Each entry logs a number that isn't a plain fact from a source). If there are no matching assumptions in estimates.md, pause and report. Wait for my decision before moving forward with the structures that use unverified data.
     3. If verifier could verify everything in the researcher's report, proceed with building the structures that use verified data.
