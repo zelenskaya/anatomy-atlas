@@ -2,9 +2,9 @@
   elbow.js: drag, geometry, highlight and caption logic for the elbow page.
 
   For now: the behavioural constants, the arm geometry, drawing the bones,
-  the hand and the biceps brachii, dragging the forearm, the drag hint, and
-  hiding the (i) icon in browsers without popover support. The other muscles
-  and captions come in later steps.
+  the hand, the biceps brachii and the brachialis, dragging the forearm, the
+  drag hint, and hiding the (i) icon in browsers without popover support. The
+  other muscles and captions come in later steps.
 */
 
 'use strict';
@@ -23,7 +23,7 @@ const DRAG_DEAD_RADIUS_PX = 20;     // around a drag pivot: the pointer does not
 const FIT_STEP_DEG = 1;             // angle step when checking the arm's reach for the fit
 const FIT_SAMPLE_SPACING = 0.5;     // SVG units between outline points checked for the fit
 const MUSCLE_SAMPLE_SPACING = 1;    // SVG units between the points that build a muscle's outline
-const BELLY_MEASURED_ANGLE_DEG = 0; // elbow angle at which the belly widths were measured (E13)
+const BELLY_MEASURED_ANGLE_DEG = 0; // elbow angle at which the belly widths were measured (E13; assumed for E18)
 
 /* ---------- Arm geometry ----------
    Points and lengths in SVG units. The shoulder is the origin (0, 0); the
@@ -129,7 +129,9 @@ function attachmentPoint(joint, fraction) {
 //   other angles the width is worked out from it (see bellyWidthAt()).
 // `structure` is the code name from STRUCTURES in anatomy.js (the only
 // place TA2 IDs and names are written); it matches data-structure in the SVG.
-// Floor A: only the biceps brachii, and only its long head.
+// The order here does not matter for the drawing: which muscle covers which
+// is set by the order of the groups in index.html.
+// So far: the biceps brachii (only its long head) and the brachialis.
 const MUSCLES = [
   { // biceps brachii, long head: shoulder blade → over the humeral head →
     // down the front of the arm → radial tuberosity
@@ -141,6 +143,13 @@ const MUSCLES = [
     insertion: attachmentPoint(ELBOW_PIVOT, ATTACHMENTS.bicepsLongHead.insertion),
     tendonLength: ATTACHMENTS.bicepsLongHead.tendonLength * HUMERUS_LENGTH,
     measuredBellyWidth: mm(ESTIMATED_MM.bicepsBellyWidth),  // E13
+  },
+  { // brachialis: front of the humerus → ulna, in a straight line (E19)
+    structure: 'brachialis',
+    fixedPoints: [attachmentPoint(HUMERUS_TOP, ATTACHMENTS.brachialis.origin)],
+    insertion: attachmentPoint(ELBOW_PIVOT, ATTACHMENTS.brachialis.insertion),
+    tendonLength: ATTACHMENTS.brachialis.tendonLength * HUMERUS_LENGTH,
+    measuredBellyWidth: mm(ESTIMATED_MM.brachialisBellyWidth),  // E18
   },
 ];
 
@@ -324,8 +333,8 @@ function drawHand(group) {
    where "measured" means at BELLY_MEASURED_ANGLE_DEG. */
 
 // The points a muscle's line runs through, with the elbow bent by `angleDeg`.
-// The straight line from P2 to P3 stands in for Arm26's wrap over the
-// humeral head (E14).
+// Straight lines stand in for Arm26's wraps: biceps brachii, P2 to P3, over
+// the humeral head (E14); brachialis, origin to insertion (E19).
 function musclePoints(muscle, angleDeg) {
   return [...muscle.fixedPoints, turnAroundElbow(muscle.insertion, angleDeg)];
 }
