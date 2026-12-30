@@ -68,6 +68,10 @@ const ESTIMATED_MM = {
   radiusDistalWidth:   20,    // E6
   bicepsBellyWidth:    25.5,  // E13: biceps brachii at its thickest, side view
   brachialisBellyWidth: 17.6, // E18: brachialis at its thickest, side view
+  // Triceps brachii heads at their thickest, side view, before they are
+  // multiplied by ESTIMATED_RATIOS.tricepsWidthFactor
+  tricepsLongHeadBellyWidth: 19.5,  // E20
+  tricepsLateralAndMedialHeadBellyWidth: 11.2,  // E21: each of the two heads
 };
 
 const ESTIMATED_RATIOS = {
@@ -78,6 +82,9 @@ const ESTIMATED_RATIOS = {
   fingerLength: { little: 0.748, ring: 0.959, middle: 1, index: 0.883 },
   thumbLength: 0.598,  // thumb phalanges compared with the middle finger: E8
   thumbWidthPerFinger: 1.15,  // thumb width compared with a finger: E9
+  // Multiplies the width of every triceps brachii head, so that the heads
+  // together are as thick as the whole muscle: E22
+  tricepsWidthFactor: 1.73,
 };
 
 /* ---------- Muscle attachments ----------
@@ -89,8 +96,52 @@ const ESTIMATED_RATIOS = {
   → elbow centre, 0.2904 m in the model). front: + = towards the front.
   down: + = downwards. */
 const ATTACHMENTS = {
-  // Olecranon: point TRIlong-P5, measured from the elbow centre
+  // Triceps brachii: the whole paths of its three heads in the model, points
+  // TRIlong-, TRIlat- and TRImed-P1 … P5. Each head has its own P1 and P2;
+  // P3, P4 and P5 are the same points in all three, so they are written once.
+  // The path of each head: origin → via → tricepsSharedVia → around
+  // elbowWrap → tricepsInsertion.
+  tricepsLongHead: {
+    // Measured from the shoulder centre.
+    origin: { front: -0.1243, down: 0.0232 },  // P1, shoulder blade
+    via: [
+      { front: -0.0935, down: 0.3940 },        // P2, humerus
+    ],
+    // Tendon length, also as a fraction of the humerus length:
+    // tendon_slack_length 0.1430 m ÷ the model's humerus length (E16)
+    tendonLength: 0.4924,
+  },
+  tricepsLateralHead: {
+    // Measured from the shoulder centre.
+    origin: { front: -0.0206, down: 0.4355 },  // P1, humerus
+    via: [
+      { front: -0.0807, down: 0.5003 },        // P2, humerus
+    ],
+    tendonLength: 0.3375,  // tendon_slack_length 0.0980 m, as above (E16)
+  },
+  tricepsMedialHead: {
+    // Measured from the shoulder centre.
+    origin: { front: -0.0289, down: 0.4716 },  // P1, humerus
+    via: [
+      { front: -0.0896, down: 0.5213 },        // P2, humerus
+    ],
+    tendonLength: 0.3127,  // tendon_slack_length 0.0908 m, as above (E16)
+  },
+  // Measured from the shoulder centre. From P3 on, the three heads run together.
+  tricepsSharedVia: [
+    { front: -0.1096, down: 0.7795 },  // P3, humerus
+    { front: -0.0600, down: 0.9214 },  // P4, humerus
+  ],
+  // Olecranon: P5, measured from the elbow centre; it turns with the forearm
   tricepsInsertion: { front: -0.0754, down: -0.0360 },
+
+  // The rounded surface at the elbow that the triceps brachii bends around:
+  // the model's cylinder `TRI`, drawn as a circle (E23). The triceps passes
+  // behind it. It is fixed to the humerus, so it does not turn with the forearm.
+  elbowWrap: {
+    centre: { front: -0.0114, down: 0.0052 },  // measured from the elbow centre
+    radius: 0.0551,  // 0.016 m ÷ the model's humerus length
+  },
 
   // Biceps brachii, long head: its whole path in the model, points
   // BIClong-P1 … P9. Only the long head is drawn (Floor A).
