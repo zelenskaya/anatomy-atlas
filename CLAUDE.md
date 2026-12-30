@@ -24,7 +24,17 @@ User drags pieces of body to see how muscles and joints work together. As users 
     Look for sources there, never search the disk; a new source gets its link in one of these files.
 - **Population** If possible, we use anatomy proportions from population that participated in the second Anthropometric Survey of US Army Personnel (ANSUR II): US Army soldiers measured in 2010-12. That study does not show anything inside the body: muscles, tendons and more. For these, we use Arm26 (a free example model that ships with OpenSim, an open-source program from Stanford for simulating how muscles move bones) and the papers in `estimates.md`. When two sources answer the same question about anything inside the body differently, Arm26 wins over the papers. We prefer the reference population: ANSUR II men. If it doesn't have the data, use the closest group: adult men, similar age. Always name the sample a number comes from (who, how many, where). Scale lengths to ANSUR II where possible.
 -  **Unclear results of research** If a researcher found several possible results for a measurement, and there is no evidence which of these to select, researcher reports every result with its source, and computes halfway between the lowest and highest result. The verifier checks what can be checked: are the lowest and highest values quoted correctly, do they pass the population rule, is the middle computed right. The chosen value is logged in `estimates.md` as an estimate, with the full range and an E-number.
-- **No muschle shape in research** If a researcher finds no outline for a muscle, use a spindle shape described in E15, and add the muscle to E15 in `estimates.md`
+- **Purpose over precision** The atlas shows how muscles and joints work. Exact sizes are welcome but never block the work: muscle size varies a lot between people, with build and training.
+    - Can block: facts that decide how a muscle works: origin, insertion, path, and which joint it crosses. If one is missing or wrong, follow the rules in "Main session only".
+    - Never block: size and shape: belly width, outline, where the belly is thickest. For these, the researcher goes down this list and stops at the first step that works:
+        1. A source for exactly this muscle or head.
+        2. A source for the whole muscle, used for each of its heads (as for the biceps, E13).
+        3. A source from the closest population or another elbow angle, converted to ours.
+        4. An estimate, with its reasoning written down.
+      Steps 2–4 are logged in `estimates.md` with an E-number. Such an entry counts as an accepted estimate, so there is no pause for it.
+    - Shape: if no source shows a muscle's outline in side view, use the spindle shape described in E15 and add the muscle to E15 in `estimates.md`.
+    - Stop rule: don't search further or loop again for differences smaller than the natural variation between people (about 15%). When there are several results and no evidence which is right, use "Unclear results of research".
+    - When to pause: only when a fact that can block is missing or wrong, or when the result visibly breaks the movement (for example, a muscle gets shorter when it should get longer, or when a muscles gets or looks attached to the wrong spot).
 
 
 ## Stack limits
