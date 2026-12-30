@@ -67,6 +67,7 @@ const ESTIMATED_MM = {
   radialHeadDiameter:  21,    // E6
   radiusDistalWidth:   20,    // E6
   bicepsBellyWidth:    25.5,  // E13: biceps brachii at its thickest, side view
+  brachialisBellyWidth: 17.6, // E18: brachialis at its thickest, side view
 };
 
 const ESTIMATED_RATIOS = {
@@ -114,5 +115,19 @@ const ATTACHMENTS = {
     // Tendon length, also as a fraction of the humerus length:
     // tendon_slack_length 0.2723 m ÷ the model's humerus length (E16)
     tendonLength: 0.9377,
+  },
+
+  // Brachialis: its whole path in the model, points BRA-P1 and BRA-P2.
+  // Drawn as a straight line between them (E19).
+  brachialis: {
+    // Measured from the shoulder centre.
+    // P1, front of the humerus
+    origin: { front: 0.0234, down: 0.5988 },
+    // Measured from the elbow centre.
+    // P2, ulna; it turns with the forearm
+    insertion: { front: -0.0110, down: 0.0823 },
+    // Tendon length, also as a fraction of the humerus length:
+    // tendon_slack_length 0.0535 m ÷ the model's humerus length (E16)
+    tendonLength: 0.1842,
   },
 };
