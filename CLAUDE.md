@@ -28,7 +28,7 @@ User drags pieces of body to see how muscles and joints work together. As users 
     - Can block: facts that decide how a muscle works: origin, insertion, path, and which joint it crosses. If one is missing or wrong, follow the rules in "Main session only".
     - Never block: size and shape: belly width, outline, where the belly is thickest. For these, the researcher goes down this list and stops at the first step that works:
         1. A source for exactly this muscle or head.
-        2. A source for the whole muscle, used for each of its heads (as for the biceps, E13).
+       2. A source for the whole muscle. If only one head is drawn, it gets the whole width (as for the biceps, E13). If several heads are drawn: start from each head's own width where a source gives one, otherwise give the heads equal widths. Then multiply every head's width by one shared factor, chosen so that at the spot where the whole muscle was measured, the drawn heads together are as thick as the whole muscle. Log the factor as an estimate in `estimates.md`.
         3. A source from the closest population or another elbow angle, converted to ours.
         4. An estimate, with its reasoning written down.
       Steps 2–4 are logged in `estimates.md` with an E-number. Such an entry counts as an accepted estimate, so there is no pause for it.
