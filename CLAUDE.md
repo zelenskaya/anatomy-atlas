@@ -6,7 +6,7 @@ User drags pieces of body to see how muscles and joints work together. As users 
 
 ## How this is implemented
 - **Technology** This is done via SVG animated with code. 
-- **Data** Never write names, IDs or any other data twice. For each ID or any other variable there must be a single source of truth. Example: TA2 IDs and names live only in `STRUCTURES` in anatomy.js; other files read them from there. A comment may restate a formula to explain it.
+- **Data** Never write names, IDs or any other data twice. For each ID or any other variable there must be a single source of truth. Example: TA2 IDs and names live only in `STRUCTURES` in anatomy.js; other files read them from there. A comment may restate a formula to explain it. It is fine to have duplicate data for names of anatomical structure in the comments.
 - **Styling** Use two tiers for styling. Never use raw values for semantic tier, always values from primitive tier. One file, tokens.css, defines the primitives and the semantic tokens. All other CSS and JavaScript code should use semantic tokens, and never use raw values or primitive tokens.
     - Use primitive tier for raw values: `--red-600`
     - Use semantic tier for a role, pointing to a primitive: `--color-muscle-active`
@@ -58,9 +58,9 @@ To run the app, use `python3 -m http.server 8000`. Then open http://localhost:80
 - Never do your own research.
 - Every time you receive a report from a researcher, call verifier.
 - After the verifier reports:
-    1. If a verifier found at least one item that researcher got wrong, call researcher again and point what verifier claims as wrong. Leave out what the verifier thinks the values should be. If a verifier found a place where researcher can find useful information, or any sources of facts that may be useful, pass this to researcher: names and links only, no numbers. Do not pass the report from verifier back to researcher. 
+    1. If a verifier found at least one item that researcher got wrong, call researcher again and point what verifier claims as wrong. Leave out what the verifier thinks the values should be. If a verifier found a place where researcher can find useful information, or any sources of facts that may be useful, pass this to researcher: names and links only, no numbers. Do not pass the report from verifier back to researcher in full.
         - If a verifier's run still finds the same item (same item means here the structure plus the property that describes this structure) from researcher wrong, pause and report. This includes a case when a verifier found the same wrong item PLUS a new one. Wait for my decision before moving forward with the structures that use data that verifier claimed wrong.
-        - If a run of verifier shows a different item that researcher got wrong, but all items, that previously were claimed wrong by verifier, got fixed, pass the report from verifier back to researcher.
+        - If a run of verifier shows a different item that researcher got wrong, but all items, that previously were claimed wrong by verifier, got fixed, pass the information from the verifier's report to researcher, as described above (not the full report).
         - If researcher fixed all items that verifier claimed as wrong, but there is still at least one item, that verifier cannot verify, go to 2: "If a verifier cannot verify at least one item".
         - There can be up to 5 loops, provided that verifier does not state same item from researcher as wrong, twice. If loop 5 is reached and there is at least one item remaining, that verifier claims wrong, pause and report. Wait for my decision before moving forward with the structures that use unverified data.
         - If loop 5 is reached and there is at least one item remaining, that verifier cannot verify, go to 2: "If a verifier cannot verify at least one item".
