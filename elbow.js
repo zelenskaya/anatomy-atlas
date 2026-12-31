@@ -2,9 +2,9 @@
   elbow.js: drag, geometry, highlight and caption logic for the elbow page.
 
   For now: the behavioural constants, the arm geometry, drawing the bones,
-  the hand, the biceps brachii and the brachialis, dragging the forearm, the
-  drag hint, and hiding the (i) icon in browsers without popover support. The
-  other muscles and captions come in later steps.
+  the hand, the biceps brachii, the brachialis and the triceps brachii,
+  dragging the forearm, the drag hint, and hiding the (i) icon in browsers
+  without popover support. The brachioradialis and captions come in later steps.
 */
 
 'use strict';
@@ -23,7 +23,7 @@ const DRAG_DEAD_RADIUS_PX = 20;     // around a drag pivot: the pointer does not
 const FIT_STEP_DEG = 1;             // angle step when checking the arm's reach for the fit
 const FIT_SAMPLE_SPACING = 0.5;     // SVG units between outline points checked for the fit
 const MUSCLE_SAMPLE_SPACING = 1;    // SVG units between the points that build a muscle's outline
-const BELLY_MEASURED_ANGLE_DEG = 0; // elbow angle at which the belly widths were measured (E13; assumed for E18)
+const BELLY_MEASURED_ANGLE_DEG = 0; // elbow angle at which the belly widths were measured (E13, E20; assumed for E18, E21, E22)
 
 /* ---------- Arm geometry ----------
    Points and lengths in SVG units. The shoulder is the origin (0, 0); the
@@ -119,19 +119,28 @@ function attachmentPoint(joint, fraction) {
   };
 }
 
-// Muscles. Each one runs along a line through its points:
+// The circle at the elbow that a muscle can bend around (E23). It belongs to
+// the humerus, so it never moves.
+const ELBOW_WRAP = {
+  centre: attachmentPoint(ELBOW_PIVOT, ATTACHMENTS.elbowWrap.centre),
+  radius: ATTACHMENTS.elbowWrap.radius * HUMERUS_LENGTH,
+};
+
+// Muscles. Each entry is one muscle, or one head of a muscle that is drawn
+// with several heads. It runs along a line through its points:
 // - fixedPoints: on the shoulder blade and the upper arm, in order from the
 //   origin. They never move.
 // - insertion: on the forearm, given with the elbow straight (0°); it
 //   turns with the forearm.
+// - wrap (only if the muscle has one): a circle between the last fixed point
+//   and the insertion. The muscle bends around the back of it.
 // - tendonLength: the part of the muscle's length that is tendon, not belly.
 // - measuredBellyWidth: the belly's width at BELLY_MEASURED_ANGLE_DEG. At
 //   other angles the width is worked out from it (see bellyWidthAt()).
 // `structure` is the code name from STRUCTURES in anatomy.js (the only
 // place TA2 IDs and names are written); it matches data-structure in the SVG.
-// The order here does not matter for the drawing: which muscle covers which
-// is set by the order of the groups in index.html.
-// So far: the biceps brachii (only its long head) and the brachialis.
+// So far: the biceps brachii (only its long head), the brachialis and the
+// triceps brachii (all three heads).
 const MUSCLES = [
   { // biceps brachii, long head: shoulder blade → over the humeral head →
     // down the front of the arm → radial tuberosity
@@ -151,6 +160,30 @@ const MUSCLES = [
     tendonLength: ATTACHMENTS.brachialis.tendonLength * HUMERUS_LENGTH,
     measuredBellyWidth: mm(ESTIMATED_MM.brachialisBellyWidth),  // E18
   },
+  // triceps brachii: three heads (medial, long, lateral) that join on the back
+  // of the humerus → around the back of the elbow (E23) → olecranon
+  ...[
+    {
+      head: ATTACHMENTS.tricepsMedialHead,
+      bellyWidth: ESTIMATED_MM.tricepsLateralAndMedialHeadBellyWidth,  // E21
+    },
+    {
+      head: ATTACHMENTS.tricepsLongHead,
+      bellyWidth: ESTIMATED_MM.tricepsLongHeadBellyWidth,  // E20
+    },
+    {
+      head: ATTACHMENTS.tricepsLateralHead,
+      bellyWidth: ESTIMATED_MM.tricepsLateralAndMedialHeadBellyWidth,  // E21
+    },
+  ].map(({ head, bellyWidth }) => ({
+    structure: 'tricepsBrachii',
+    fixedPoints: [head.origin, ...head.via, ...ATTACHMENTS.tricepsSharedVia]
+      .map((point) => attachmentPoint(HUMERUS_TOP, point)),
+    insertion: OLECRANON,
+    wrap: ELBOW_WRAP,
+    tendonLength: head.tendonLength * HUMERUS_LENGTH,
+    measuredBellyWidth: mm(bellyWidth * ESTIMATED_RATIOS.tricepsWidthFactor),  // E22
+  })),
 ];
 
 /* ---------- The drawing ----------
@@ -322,8 +355,9 @@ function drawHand(group) {
 }
 
 /* ---------- Muscles ----------
-   A muscle is one shape along a line through its points: widest
-   (bellyWidth) halfway along, narrowing to a point at both ends (E15).
+   A muscle, or each of its heads, is one shape along a line through its
+   points: widest (bellyWidth) halfway along, narrowing to a point at both
+   ends (E15).
    It is redrawn for each elbow angle, because its insertion moves.
 
    bellyWidth changes with the angle. The belly is treated as a cylinder
@@ -332,11 +366,52 @@ function drawHand(group) {
      belly width = measured width × √(measured length ÷ belly length)
    where "measured" means at BELLY_MEASURED_ANGLE_DEG. */
 
+// Points around the back of a circle, for a line pulled tight from `start`
+// (above the circle) to `end`, like a string over a pulley: from where the
+// line first touches the circle to where it leaves it. Empty if the line
+// passes behind the circle without touching it.
+// Always the back, never the shorter way: with the elbow almost fully bent
+// the front is shorter, and the muscle would jump there.
+// Both `start` and `end` must lie outside the circle.
+function pointsAroundBack(start, end, circle) {
+  const { centre, radius } = circle;
+  // The direction from the centre to `point`, and the angle between that
+  // direction and the spot where a tight line from `point` touches the circle
+  const directionTo = (point) => Math.atan2(point.y - centre.y, point.x - centre.x);
+  const angleToTouch = (point) =>
+    Math.acos(radius / Math.hypot(point.x - centre.x, point.y - centre.y));
+
+  // Down the back and on under the elbow is anticlockwise on screen: the
+  // angle gets smaller (y grows downwards).
+  const touch = directionTo(start) - angleToTouch(start);
+  const leave = directionTo(end) + angleToTouch(end);
+  const turn = wrapDeg((touch - leave) * 180 / Math.PI) * Math.PI / 180;
+  if (turn <= 0) return [];
+
+  const steps = Math.ceil(turn * radius / MUSCLE_SAMPLE_SPACING);
+  const points = [];
+  for (let i = 0; i <= steps; i++) {
+    const angle = touch - turn * i / steps;
+    points.push({
+      x: centre.x + Math.cos(angle) * radius,
+      y: centre.y + Math.sin(angle) * radius,
+    });
+  }
+  return points;
+}
+
 // The points a muscle's line runs through, with the elbow bent by `angleDeg`.
-// Straight lines stand in for Arm26's wraps: biceps brachii, P2 to P3, over
-// the humeral head (E14); brachialis, origin to insertion (E19).
+// Straight lines stand in for two of Arm26's wraps: biceps brachii, P2 to P3,
+// over the humeral head (E14); brachialis, origin to insertion (E19).
 function musclePoints(muscle, angleDeg) {
-  return [...muscle.fixedPoints, turnAroundElbow(muscle.insertion, angleDeg)];
+  const insertion = turnAroundElbow(muscle.insertion, angleDeg);
+  if (!muscle.wrap) return [...muscle.fixedPoints, insertion];
+  const lastFixed = muscle.fixedPoints[muscle.fixedPoints.length - 1];
+  return [
+    ...muscle.fixedPoints,
+    ...pointsAroundBack(lastFixed, insertion, muscle.wrap),
+    insertion,
+  ];
 }
 
 // The length of a muscle's belly, without its tendon, with the elbow bent
@@ -410,12 +485,11 @@ function musclePath(points, bellyWidth) {
     .join(' ') + ' Z';
 }
 
-// Draws one muscle (an entry of MUSCLES) inside its <g>, with the elbow
-// bent by `angleDeg`. Anything drawn there before is replaced.
+// Draws one entry of MUSCLES inside its muscle's <g>, with the elbow bent by
+// `angleDeg`. It adds to what is there, because heads share a <g>; poseArm()
+// clears the old shapes first.
 function drawMuscle(muscle, angleDeg) {
-  const group = structureGroup(muscle.structure);
-  group.replaceChildren();
-  addShape(group, 'path', {
+  addShape(structureGroup(muscle.structure), 'path', {
     d: musclePath(musclePoints(muscle, angleDeg), bellyWidthAt(muscle, angleDeg)),
   });
 }
@@ -432,6 +506,8 @@ function poseArm(angleDeg) {
     'transform',
     `rotate(${-angleDeg} ${ELBOW_PIVOT.x} ${ELBOW_PIVOT.y})`,
   );
+  // Clear every muscle before drawing any: heads share a <g>
+  MUSCLES.forEach((muscle) => structureGroup(muscle.structure).replaceChildren());
   MUSCLES.forEach((muscle) => drawMuscle(muscle, angleDeg));
 }
 
