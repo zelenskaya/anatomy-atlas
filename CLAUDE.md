@@ -32,10 +32,9 @@ User drags pieces of body to see how muscles and joints work together. As users 
         3. A source from the closest population or another elbow angle, converted to ours.
         4. An estimate, with its reasoning written down.
       Steps 2–4 are logged in `estimates.md` with an E-number. Such an entry counts as an accepted estimate, so there is no pause for it.
-    - Judged-by-result blockers: many items that, if calculated wrongly, could  break the following principles of the drawing: end touches its bone, no outline through the bone, muscle on the correct side of the joint, legth moves the correct way at every degree. Every time an item is judged as a non-blocker; where possible, check that that item does not belong to judged-by-result blockers. If it does belong, then this item is a "can block". If it does not belong or if you cannot check, this item belongs to "non-blocker".
     - Shape: if no source shows a muscle's outline in side view, use the spindle shape described in E15 and add the muscle to E15 in `estimates.md`.
     - Stop rule: don't search further or loop again for differences smaller than the natural variation between people (about 15%). When there are several results and no evidence which is right, use "Unclear results of research".
-    - When to pause: only when a fact that can block is missing or wrong, or when the result visibly breaks the movement (for example, a muscle gets shorter when it should get longer, or when a muscles gets or looks attached to the wrong spot).
+    - When to pause: only when a fact that can block is missing or wrong, or when the result visibly breaks the movement (for example, a muscle gets shorter when it should get longer, or when a muscles gets or looks attached to the wrong spot). Where possible, check before drawing that the following principles are followed: end touches its bone, no outline through the bone, muscle on the correct side of the joint, legth moves the correct way at every degree. 
 
 
 ## Stack limits
