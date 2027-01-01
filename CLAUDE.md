@@ -34,7 +34,7 @@ User drags pieces of body to see how muscles and joints work together. As users 
       Steps 2–4 are logged in `estimates.md` with an E-number. Such an entry counts as an accepted estimate, so there is no pause for it.
     - Shape: if no source shows a muscle's outline in side view, use the spindle shape described in E15 and add the muscle to E15 in `estimates.md`.
     - Stop rule: don't search further or loop again for differences smaller than the natural variation between people (about 15%). When there are several results and no evidence which is right, use "Unclear results of research".
-    - When to pause: only when a fact that can block is missing or wrong, or when the result visibly breaks the movement (for example, a muscle gets shorter when it should get longer, or when a muscles gets or looks attached to the wrong spot). Where possible, check before drawing that the following principles are followed: end touches its bone, no outline through the bone, muscle on the correct side of the joint, legth moves the correct way at every degree. 
+    - When to pause: only when a fact that can block is missing or wrong, or when the result visibly breaks the movement (for example, a muscle gets shorter when it should get longer, or when a muscles gets or looks attached to the wrong spot). Before starting work on any drawing of any muscle or any other anatomical item, work out the item's shape from the numbers, and run the checks from this list that could apply: end of muscle touches the bone, no outline runs through a bone, muscle is on the correct side of the joint,  length of muscle moves the correct way. A failed check means pause and report. Check results go into every proof.
 
 
 ## Stack limits
