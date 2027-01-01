@@ -51,7 +51,7 @@ To run the app, use `python3 -m http.server 8000`. Then open http://localhost:80
 - Do not touch code unrelated to the step.
 - Flag doubts and your decisions: name anything you guessed; or are unsure about; or where you made a decision yourself.
 - Git: I create and switch branches myself. Commit only when I ask, on the current branch. Never create branches, merge, or push.
-- While a sessin runs, I don't interact with you in this active session. Do not talk to me during the running session. At the end list all conclusions first, then each decision as one numbered question (can be an open question as well). While working, don't narrate your steps. When you finish, give one report with everything in it: the conclusion first, then all the details and evidence, then the decisions at the very end, as numbered questions that each make sense on their own.
+- While a sessin runs, I don't interact with you in this active session. Do not talk to me during the running session. While working, don't narrate your steps. When you finish, give one report with everything in it: the conclusion first, then all the details and evidence, then the decisions at the very end, as numbered questions that each make sense on their own.
 
 ## Main session only:
 - Every time you are building or redrawing shapes of anatomy structure, you should run the researcher agent. Do not pass to researcher or verifier any numbers you concluded or found elsewhere.
